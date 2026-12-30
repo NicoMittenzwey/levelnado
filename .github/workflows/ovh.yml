@@ -1,6 +1,6 @@
-# Laedt die Seite bei jedem Push auf main per FTP zu OVH. Uebertragen wird nur, was sich geaendert hat.
-# Einmalig bei GitHub unter Settings > Secrets and variables > Actions anlegen: FTP_SERVER, FTP_NAME, FTP_PASSWORT
-name: Zu OVH hochladen
+# Uploads the site to OVH by FTP on every push to main. Only what has changed is transferred.
+# Create these once on GitHub under Settings > Secrets and variables > Actions: FTP_SERVER, FTP_NAME, FTP_PASSWORT
+name: Upload to OVH
 on:
   push:
     branches: [main]
@@ -11,22 +11,22 @@ concurrency:
   group: ovh
   cancel-in-progress: false
 jobs:
-  hochladen:
+  upload:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - id: zugang
+      - id: access
         env:
-          DA: ${{ secrets.FTP_SERVER != '' && secrets.FTP_NAME != '' && secrets.FTP_PASSWORT != '' }}
+          READY: ${{ secrets.FTP_SERVER != '' && secrets.FTP_NAME != '' && secrets.FTP_PASSWORT != '' }}
         run: |
-          echo "da=$DA" >> "$GITHUB_OUTPUT"
-          if [ "$DA" != true ]; then echo "::notice::FTP-Zugangsdaten fehlen noch, es wurde nichts hochgeladen."; fi
-      - if: steps.zugang.outputs.da == 'true'
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != true ]; then echo "::notice::The FTP access details are still missing, nothing was uploaded."; fi
+      - if: steps.access.outputs.ready == 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-      # Impressum ohne Angaben darf nicht online gehen
-      - if: steps.zugang.outputs.da == 'true'
-        run: "! grep -E \"anbieter: .*(name|strasse|ort|email): ''\" themen.js"
-      - if: steps.zugang.outputs.da == 'true'
+      # A legal notice without details must not go online. If the details cannot be found at all, the upload stops as well
+      - if: steps.access.outputs.ready == 'true'
+        run: "grep -q 'provider: {' topics.js && ! grep -E \"provider: .*(name|street|place|email): ''\" topics.js"
+      - if: steps.access.outputs.ready == 'true'
         uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -37,7 +37,7 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
-            einreichungen/**
+            submissions/**
             _headers
             wrangler.jsonc
             .assetsignore

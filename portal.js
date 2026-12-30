@@ -1,202 +1,202 @@
-// Spielwelt fuer Kinder: Inseln, Orte, Sterne, Punkte. Umkleide steht in umkleide.js, alles fuer Spielebauer in werkstatt.js.
+// Game world for children: islands, places, stars, points. The wardrobe is in wardrobe.js, everything for game builders in workshop.js.
 window.Portal = (() => {
-  const { $, lies, merke, w, el, knopf } = LN, ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches, STERN = 50, BONUSSTERN = 20, RUNDE = 10, RUNDEN = 10, GESCHENK = 50;
-  // Welt = Altersstufe (welten.js). Gemerkt wird nur die Welt, nie ein Alter oder Geburtsdatum. Wer schon vor den Welten hier war, bleibt im Himmel.
-  const gemerkt = PORTAL.welten.find(x => x.id === lies('welt')), HIMMEL = PORTAL.welten.find(x => x.id === 'himmel');
-  let W = gemerkt || HIMMEL, FAECHER = W.faecher, S = TEXTE[LN.sp], fach = null, T = FAECHER, akt = 0, laeuft = null;
+  const { $, read, store, w, el, button } = LN, REDUCED = matchMedia('(prefers-reduced-motion:reduce)').matches, STAR = 50, BONUS_STAR = 20, ROUND = 10, ROUNDS = 10, PRESENT = 50;
+  // World = age group (worlds.js). Only the world is remembered, never an age or date of birth. Anyone who was here before the worlds existed stays in the sky.
+  const remembered = PORTAL.worlds.find(x => x.id === read('world')), SKY = PORTAL.worlds.find(x => x.id === 'sky');
+  let W = remembered || SKY, SUBJECTS = W.subjects, S = TEXTS[LN.lang], subject = null, T = SUBJECTS, current = 0, running = null;
 
-  // Profil: n Spitzname (freiwillig, bleibt auf dem Geraet), p Punkte, a Aussehen, k gekaufte Dinge ("hut.krone"), neu = Figur noch nicht gewaehlt, t eigene Pets { glimmi: { l Level, d Gegenstand, s Schmuck, f Farbe, n Name } }, m Pets, die mitkommen
-  const profil = { p: GESCHENK, a: { ...LADEN.start }, k: [], neu: true, t: {}, m: [], ...lies('profil') }; profil.a = { ...LADEN.start, ...profil.a }; profil.m = profil.m.filter(id => profil.t[id]).slice(0, PETS.AKTIV);
-  let ersteWahl = !gemerkt && !!profil.neu; // beim ersten Besuch zuerst nach dem Alter fragen
-  const sichere = () => { merke('profil', profil); zeichneKopf(); };
-  const zeichneKopf = () => { $('muenzen').textContent = profil.p; $('konto').setAttribute('aria-label', S.punkte(profil.p)); $('laden').title = S.laden; $('petsAuf').title = S.pets; $('petsAuf').classList.toggle('ruft', !profil.neu && (!Object.keys(profil.t).length || Object.values(profil.t).some(x => x.l < PETS.MAX && kraft() >= PETS.preis(x.l)))); $('gruss').textContent = profil.n ? S.hallo(profil.n) : S.halloWer; $('gruss').className = profil.n ? '' : 'leer'; };
-  // Sterne gehoeren zum Ort, nicht zum Spiel. Ein neuer Champion sperrt also nichts wieder zu.
-  const sterne = lies('sterne') || {}, key = (f, t) => `${f.id}-${t.id}`, hat = (f, t) => sterne[key(f, t)] || 0;
-  // Pets: Sternkraft = alle Sterne minus das, was schon in Pets steckt. Die Sterne selbst bleiben am Level.
-  const kraft = () => Math.max(0, Object.values(sterne).reduce((a, b) => a + b, 0) - Object.values(profil.t).reduce((a, x) => a + PETS.gebraucht(x.l), 0)), team = () => profil.m.map(id => ({ id, ...profil.t[id] }));
-  // Was ein Spiel ueber Figur und Pets erfaehrt (Beschreibung: bautexte.js). Der selbst gewaehlte Name bleibt hier.
-  const figuren = (pets = team()) => Welt.ok ? { avatar: { ...Welt.figur(), pictures: Bilder.figur(profil.a) }, pets: pets.map(p => { const art = PETS.finde(p.id), item = PETS.ding('pding', p.d).wert || null; return { id: p.id, name: PETS.name(p.id, p.l), element: art.element, level: p.l, stage: PETS.stufe(p.l), item, pictures: Bilder.pet(p) }; }) } : {};
-  const vorher = (f, t) => (f.wege[t.id] || []).slice(2).map(id => f.themen.find(x => x.id === id));
-  // der Ort, der den Weg gerade versperrt
-  // Wo schon ein Stern ist, bleibt offen, auch wenn davor spaeter ein neues Spiel dazukommt
-  const sperre = (f, t) => { if (hat(f, t)) return null; for (const v of vorher(f, t)) { const s = sperre(f, v); if (s) return s; if (v.champion && !hat(f, v)) return v; } return null; };
-  const stand = f => f.themen.map(t => sperre(f, t) ? 'zu' : hat(f, t) ? 'fertig' : 'offen'), alleSterne = f => f.themen.map(t => hat(f, t));
-  // naechstes spielbares Spiel: erst hier, dann in anderen Faechern, am liebsten eins ohne drei Sterne
-  const naechstes = () => { const l = [fach, ...FAECHER.filter(f => f !== fach)].filter(Boolean).flatMap(f => f.themen.filter(t => t.champion && !sperre(f, t)).map(t => [f, t])); return l.find(([f, t]) => hat(f, t) < 3) || l[0]; };
+  // Profile: n nickname (optional, stays on the device), p points, a appearance, k bought items ("hat.crown"), a flag for "character not chosen yet", t own pets { glimmi: { l level, d item, s jewelry, f colour, n name } }, m pets that come along
+  const profile = { p: PRESENT, a: { ...SHOP.start }, k: [], isNew: true, t: {}, m: [], ...read('profile') }; profile.a = { ...SHOP.start, ...profile.a }; profile.m = profile.m.filter(id => profile.t[id]).slice(0, PETS.ACTIVE);
+  let firstChoice = !remembered && !!profile.isNew; // on the first visit, ask for the age first
+  const saveTo = () => { store('profile', profile); drawHead(); };
+  const drawHead = () => { $('coins').textContent = profile.p; $('account').setAttribute('aria-label', S.points(profile.p)); $('shop').title = S.shop; $('petsOpen').title = S.pets; $('petsOpen').classList.toggle('calling', !profile.isNew && (!Object.keys(profile.t).length || Object.values(profile.t).some(x => x.l < PETS.MAX && power() >= PETS.price(x.l)))); $('greeting').textContent = profile.n ? S.hello(profile.n) : S.helloWho; $('greeting').className = profile.n ? '' : 'empty'; };
+  // Stars belong to the place, not to the game. So a new champion never locks anything again.
+  const stars = read('stars') || {}, key = (f, t) => `${f.id}-${t.id}`, hasStars = (f, t) => stars[key(f, t)] || 0;
+  // Pets: star power = all stars minus what has already gone into pets. The stars themselves stay with the level.
+  const power = () => Math.max(0, Object.values(stars).reduce((a, b) => a + b, 0) - Object.values(profile.t).reduce((a, x) => a + PETS.used(x.l), 0)), team = () => profile.m.map(id => ({ id, ...profile.t[id] }));
+  // What a game learns about the character and pets (description: workshop-texts.js). The name chosen by the child stays here.
+  const characters = (pets = team()) => World.ok ? { avatar: { ...World.character(), pictures: Images.character(profile.a) }, pets: pets.map(p => { const kind = PETS.find(p.id), item = PETS.item('pitem', p.d).value || null; return { id: p.id, name: PETS.name(p.id, p.l), element: kind.element, level: p.l, stage: PETS.stage(p.l), item, pictures: Images.pet(p) }; }) } : {};
+  const previous = (f, t) => (f.paths[t.id] || []).slice(2).map(id => f.topics.find(x => x.id === id));
+  // the place that currently blocks the path
+  // Places that already have a star stay open, even if a new game is added before them later
+  const lock = (f, t) => { if (hasStars(f, t)) return null; for (const v of previous(f, t)) { const s = lock(f, v); if (s) return s; if (v.champion && !hasStars(f, v)) return v; } return null; };
+  const state = f => f.topics.map(t => lock(f, t) ? 'locked' : hasStars(f, t) ? 'done' : 'isOpen'), allStars = f => f.topics.map(t => hasStars(f, t));
+  // next playable game: first here, then in other subjects, preferably one without three stars
+  const nextUp = () => { const l = [subject, ...SUBJECTS.filter(f => f !== subject)].filter(Boolean).flatMap(f => f.topics.filter(t => t.champion && !lock(f, t)).map(t => [f, t])); return l.find(([f, t]) => hasStars(f, t) < 3) || l[0]; };
 
-  const sterneHtml = n => `<span class="sterne" role="img" aria-label="${S.sterne(n)}">` + [0, 1, 2].map(i => `<svg viewBox="0 0 24 24"${i < n ? ' class="an"' : ''}><path d="m12 1.500 3.200 6.900 7.500.9-5.500 5.200 1.400 7.500L12 18.300 5.400 22l1.400-7.500L1.300 9.300l7.500-.9z"/></svg>`).join('') + '</span>';
+  const starsHtml = n => `<span class="stars" role="img" aria-label="${S.stars(n)}">` + [0, 1, 2].map(i => `<svg viewBox="0 0 24 24"${i < n ? ' class="on"' : ''}><path d="m12 1.500 3.200 6.900 7.500.9-5.500 5.200 1.400 7.500L12 18.300 5.400 22l1.400-7.500L1.300 9.300l7.500-.9z"/></svg>`).join('') + '</span>';
 
-  function zeichneStart() {
-    const e = T[akt], n = $('stand'), los = $('los'), welt = !!e.themen, zu = !welt && sperre(fach, e), c = e.champion;
-    $('fach').textContent = welt ? S.anzahl(e.themen.length) : `${w(fach.name)}, ${S.klasse(e.klassen)}`; $('name').textContent = w(e.name);
-    const bau = welt ? e.themen.filter(t => !t.champion).length : 0; n.hidden = welt && !bau; if (welt) n.textContent = bau ? S.imBau(bau) : ''; else if (zu) n.textContent = S.gesperrt(w(zu.name)); else if (!c) n.textContent = S.baustelle;
-    else { n.innerHTML = sterneHtml(hat(fach, e)); n.prepend(el('b', w(c.titel))); }
-    los.textContent = welt ? S.betreten : zu ? S.hin(w(zu.name)) : c ? S.spielen : S.zumSpiel; los.classList.toggle('leise', !welt && !zu && !c); los.disabled = !welt && !zu && !c && !naechstes(); if (los.disabled) los.textContent = S.spielBald;
-    [...$('inseln').children].forEach((b, i) => { b.setAttribute('aria-current', i === akt); if (i === akt) { const n = $('inseln'); n.scrollTo({ left: b.offsetLeft - n.offsetLeft - (n.clientWidth - b.clientWidth) / 2, behavior: 'smooth' }); } });
+  function drawStart() {
+    const e = T[current], n = $('state'), go = $('go'), world = !!e.topics, close = !world && lock(subject, e), c = e.champion;
+    $('subject').textContent = world ? S.count(e.topics.length) : `${w(subject.name)}, ${S.grade(e.grades)}`; $('name').textContent = w(e.name);
+    const build = world ? e.topics.filter(t => !t.champion).length : 0; n.hidden = world && !build; if (world) n.textContent = build ? S.inBuild(build) : ''; else if (close) n.textContent = S.locked(w(close.name)); else if (!c) n.textContent = S.site;
+    else { n.innerHTML = starsHtml(hasStars(subject, e)); n.prepend(el('b', w(c.title))); }
+    go.textContent = world ? S.enter : close ? S.goTo(w(close.name)) : c ? S.playing : S.toGame; go.classList.toggle('quiet', !world && !close && !c); go.disabled = !world && !close && !c && !nextUp(); if (go.disabled) go.textContent = S.gameSoon;
+    [...$('islands').children].forEach((b, i) => { b.setAttribute('aria-current', i === current); if (i === current) { const n = $('islands'); n.scrollTo({ left: b.offsetLeft - n.offsetLeft - (n.clientWidth - b.clientWidth) / 2, behavior: 'smooth' }); } });
   }
-  function zeichneListe() {
-    const auf = T !== FAECHER; $('start').className = auf ? 'karte' : ''; $('inseln').hidden = auf; $('inseln').replaceChildren(...T.map((t, i) => knopf(w(t.name), '', () => dreh(i))));
-    $('schilder').replaceChildren(...(auf ? T.map((t, i) => knopf(w(t.name), '', () => dreh(i))) : [])); if (Welt.auf) Welt.auf.schilder = auf ? [...$('schilder').children] : null; schilder();
+  function drawList() {
+    const open = T !== SUBJECTS; $('start').className = open ? 'map' : ''; $('islands').hidden = open; $('islands').replaceChildren(...T.map((t, i) => button(w(t.name), '', () => turnBy(i))));
+    $('signs').replaceChildren(...(open ? T.map((t, i) => button(w(t.name), '', () => turnBy(i))) : [])); if (World.open) World.open.signs = open ? [...$('signs').children] : null; signs();
   }
-  function schilder() { const f = FAECHER.find(x => x.themen === T); if (f) stand(f).forEach((s, i) => $('schilder').children[i].className = T[i].champion ? s + ' spiel' : s === 'zu' ? 'zu' : 'bau'); }
+  function signs() { const f = SUBJECTS.find(x => x.topics === T); if (f) state(f).forEach((s, i) => $('signs').children[i].className = T[i].champion ? s + ' game' : s === 'locked' ? 'locked' : 'build'); }
 
-  /* ---------- Spielen und Belohnung ---------- */
-  const heute = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-  // Bewertungen: 1 bis 3 je Spiel, liegen auf diesem Geraet
-  const wertung = lies('wertung') || {}, bewerte = (id, n) => { wertung[id] = n; merke('wertung', wertung); meldeAlle(); };
-  // Mit Zaehldienst: Noten je Ort anonym melden. Der zuletzt angekommene Stand geht als "vorher" mit, damit eine geaenderte Note nicht doppelt zaehlt.
-  // 429: Vom selben Anschluss kam gerade schon eine Bewertung zu diesem Ort (Schulklasse), dann spaeter noch einmal.
-  const unterwegs = new Set(), wartet = new Set(), gleich = (a, b) => Object.keys({ ...a, ...b }).every(k => a[k] === b[k]);
-  const meldeAlle = () => { if (PORTAL.zaehldienst) for (const f of PORTAL.alleFaecher) for (const t of f.themen) if (t.champion) meldeOrt(t); };
-  async function meldeOrt(t) {
-    const haupt = t.champion.id; if (unterwegs.has(haupt)) return; unterwegs.add(haupt);
+  /* ---------- Playing and rewards ---------- */
+  const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+  // Ratings: 1 to 3 per game, stored on this device
+  const score = read('score') || {}, rate = (id, n) => { score[id] = n; store('score', score); notifyAll(); };
+  // With the rating counter: report ratings per place anonymously. The state that last arrived is sent along as "previous", so that a changed rating is not counted twice.
+  // 429: a rating for this place has just come from the same connection (school class), so try again later.
+  const travel = new Set(), waiting = new Set(), equal = (a, b) => Object.keys({ ...a, ...b }).every(k => a[k] === b[k]);
+  const notifyAll = () => { if (PORTAL.counter) for (const f of PORTAL.allSubjects) for (const t of f.topics) if (t.champion) notifyPlace(t); };
+  async function notifyPlace(t) {
+    const main = t.champion.id; if (travel.has(main)) return; travel.add(main);
     try {
-      while (wertung[haupt]) { // noch einmal, falls waehrend des Sendens neu bewertet wurde
-        const vorher = lies('gemeldet')?.[haupt] || {}, nachher = Object.fromEntries([t.champion, ...t.herausforderer].filter(g => wertung[g.id]).map(g => [g.id, wertung[g.id]])); if (gleich(vorher, nachher)) break;
-        const a = await fetch(PORTAL.zaehldienst, { method: 'POST', body: JSON.stringify({ haupt, vorher, nachher }), keepalive: true });
-        if (a.status === 429 && !wartet.has(haupt)) { wartet.add(haupt); setTimeout(() => { wartet.delete(haupt); meldeOrt(t); }, 31000 + Math.random() * 30000); }
-        if (a.status !== 200) break; setTimeout(() => fetch(PORTAL.zaehldienst + '?aufraeumen', { cache: 'no-store' }).catch(() => {}), 32000); // loescht die Pruefsumme der IP-Adresse beim Zaehldienst
-        merke('gemeldet', { ...lies('gemeldet'), [haupt]: nachher });
+      while (score[main]) { // once more, in case something was rated while sending
+        const previous = read('reported')?.[main] || {}, after = Object.fromEntries([t.champion, ...t.challengers].filter(g => score[g.id]).map(g => [g.id, score[g.id]])); if (equal(previous, after)) break;
+        const a = await fetch(PORTAL.counter, { method: 'POST', body: JSON.stringify({ main, previous, after }), keepalive: true });
+        if (a.status === 429 && !waiting.has(main)) { waiting.add(main); setTimeout(() => { waiting.delete(main); notifyPlace(t); }, 31000 + Math.random() * 30000); }
+        if (a.status !== 200) break; setTimeout(() => fetch(PORTAL.counter + '?cleanup', { cache: 'no-store' }).catch(() => {}), 32000); // deletes the hash of the IP address at the rating counter
+        store('reported', { ...read('reported'), [main]: after });
       }
-    } catch (e) {} // kommt beim naechsten Mal nach
-    unterwegs.delete(haupt);
+    } catch (e) {} // will be sent next time
+    travel.delete(main);
   }
-  const GESICHT = ['M8 16.500c1.200-1.700 2.500-2.300 4-2.300s2.800.6 4 2.300', 'M8 15h8', 'M7 13.500c.8 2.700 2.600 4 5 4s4.200-1.300 5-4z'];
-  function gesichter(id, tun) {
-    const z = el('div', '', 'gesichter'); S.noten.forEach((n, i) => { const b = knopf('', 'g' + (i + 1), () => { bewerte(id, i + 1); tun(); }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="${GESICHT[i]}"/><circle class="auge" cx="8.500" cy="9.500" r="1.400"/><circle class="auge" cx="15.500" cy="9.500" r="1.400"/></svg>`; b.append(el('span', n)); b.setAttribute('aria-pressed', wertung[id] === i + 1); z.append(b); }); return z;
+  const FACE = ['M8 16.500c1.200-1.700 2.500-2.300 4-2.300s2.800.6 4 2.300', 'M8 15h8', 'M7 13.500c.8 2.700 2.600 4 5 4s4.200-1.300 5-4z'];
+  function faces(id, action) {
+    const z = el('div', '', 'faces'); S.ratings.forEach((n, i) => { const b = button('', 'g' + (i + 1), () => { rate(id, i + 1); action(); }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="${FACE[i]}"/><circle class="eye" cx="8.500" cy="9.500" r="1.400"/><circle class="eye" cx="15.500" cy="9.500" r="1.400"/></svg>`; b.append(el('span', n)); b.setAttribute('aria-pressed', score[id] === i + 1); z.append(b); }); return z;
   }
-  // Bonus: zwei zufaellige weitere Spiele, sobald das Hauptspiel einen Stern hat. Neu gezogen wird erst, wenn beide bewertet sind und es unbewertete gibt.
-  const bonusOffen = (f, t) => hat(f, t) > 0 && t.herausforderer.length > 0;
+  // Bonus: two random further games as soon as the main game has a star. New ones are only drawn when both are rated and unrated ones exist.
+  const bonusIsOpen = (f, t) => hasStars(f, t) > 0 && t.challengers.length > 0;
   function bonus(f, t) {
-    const z = lies('bonus') || {}, k = key(f, t), l = t.herausforderer, alt = (z[k] || []).map(id => l.find(g => g.id === id)).filter(Boolean), soll = Math.min(2, l.length);
-    if (alt.length === soll && !(alt.every(g => wertung[g.id]) && l.some(g => !wertung[g.id]))) return alt;
-    const neu = l.map(g => [wertung[g.id] ? 1 : 0, Math.random(), g]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, soll).map(x => x[2]); z[k] = neu.map(g => g.id); merke('bonus', z); return neu;
+    const z = read('bonus') || {}, k = key(f, t), l = t.challengers, old = (z[k] || []).map(id => l.find(g => g.id === id)).filter(Boolean), goalGrid = Math.min(2, l.length);
+    if (old.length === goalGrid && !(old.every(g => score[g.id]) && l.some(g => !score[g.id]))) return old;
+    const isNew = l.map(g => [score[g.id] ? 1 : 0, Math.random(), g]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, goalGrid).map(x => x[2]); z[k] = isNew.map(g => g.id); store('bonus', z); return isNew;
   }
-  let wahl = null; // Ort der offenen Auswahl: [Fach, Thema, Spiele]
-  function waehle(f, t) { wahl = [f, t, [t.champion, ...bonus(f, t)]]; zeichneWahl(); if (!$('auswahl').open) $('auswahl').showModal(); }
-  function zeichneWahl() {
-    if (!wahl) return; const [f, t, l] = wahl; $('aTitel').textContent = w(t.name); $('aText').textContent = l.every(g => wertung[g.id]) ? S.alleBewertet : S.waehle;
-    $('aSpiele').replaceChildren(...l.map((g, i) => {
-      const s = lies(g.id) || {}, d = el('article'), b = knopf('', 'start', () => { $('auswahl').close(); spiele(f, t, g); }), n = el('div'); b.append(Object.assign(el('img'), { src: g.bild || '', alt: '', hidden: !g.bild }), el('i', i ? S.bonus : S.haupt), el('b', w(g.titel)), el('span', w(g.kurz)));
-      n.innerHTML = sterneHtml(i ? s.s || 0 : hat(f, t)); d.append(b, n, s.g || wertung[g.id] ? gesichter(g.id, zeichneWahl) : el('p', S.ungespielt)); return d;
+  let choice = null; // place of the open picker: [subject, topic, games]
+  function choose(f, t) { choice = [f, t, [t.champion, ...bonus(f, t)]]; drawChoice(); if (!$('picker').open) $('picker').showModal(); }
+  function drawChoice() {
+    if (!choice) return; const [f, t, l] = choice; $('aTitle').textContent = w(t.name); $('aText').textContent = l.every(g => score[g.id]) ? S.allRated : S.choose;
+    $('aGames').replaceChildren(...l.map((g, i) => {
+      const s = read(g.id) || {}, d = el('article'), b = button('', 'start', () => { $('picker').close(); games(f, t, g); }), n = el('div'); b.append(Object.assign(el('img'), { src: g.picture || '', alt: '', hidden: !g.picture }), el('i', i ? S.bonus : S.main), el('b', w(g.title)), el('span', w(g.short)));
+      n.innerHTML = starsHtml(i ? s.s || 0 : hasStars(f, t)); d.append(b, n, s.g || score[g.id] ? faces(g.id, drawChoice) : el('p', S.unplayed)); return d;
     }));
   }
 
-  function spiele(f, t, g = t.champion) {
-    const k = key(f, t), haupt = g === t.champion; let seit = Date.now(); const lohn = { f, t, g, punkte: 0, sterne: 0, frei: [], gespielt: false, von: Date.now() };
-    $('sTitel').textContent = w(g.titel) + (w(g.von) === PORTAL.name ? '' : ' - ' + S.gebautVon(w(g.von))); $('spiel').hidden = false; Welt.pause(true);
-    laeuft = { lohn, ...LN.starte({ rahmen: $('rahmen'), datei: g.datei, titel: w(g.titel),
-      start: () => { const s = lies(g.id) || {}; return { lang: LN.sp, age: W.alter, data: s.d ?? null, best: s.b || 0, stars: haupt ? hat(f, t) : s.s || 0, ...figuren() }; },
-      auf(typ, m, fehler) {
-        if (typ === 'exit') return beende(); if (fehler || typ === 'ready') return; const s = lies(g.id) || {};
-        if (typ === 'save') s.d = m.data;
-        if (typ === 'result') {
-          s.b = Math.max(s.b || 0, m.score); const bisher = haupt ? hat(f, t) : s.s || 0;
-          if (m.stars > bisher) {
-            const alt = stand(f), plus = (m.stars - bisher) * (haupt ? STERN : BONUSSTERN); lohn.sterne = m.stars; profil.p += plus; lohn.punkte += plus; LN.melde(S.lohnStern(m.stars) + ' ' + S.plus(plus));
-            if (haupt) {
-              sterne[k] = m.stars; merke('sterne', sterne); lohn.frei.push(...f.themen.filter((x, i) => alt[i] === 'zu' && !sperre(f, x) && vorher(f, x).includes(t)).map(x => S.wegFrei(w(x.name))));
-              if (!bisher && t.herausforderer.length) lohn.frei.push(S.bonusFrei(Math.min(2, t.herausforderer.length)));
+  function games(f, t, g = t.champion) {
+    const k = key(f, t), main = g === t.champion; let since = Date.now(); const reward = { f, t, g, points: 0, stars: 0, free: [], played: false, from: Date.now() };
+    $('sTitle').textContent = w(g.title) + (w(g.from) === PORTAL.name ? '' : ' - ' + S.builtFrom(w(g.from))); $('game').hidden = false; World.pause(true);
+    running = { reward, ...LN.launch({ frame: $('frame'), file: g.file, title: w(g.title),
+      start: () => { const s = read(g.id) || {}; return { lang: LN.lang, age: W.age, data: s.d ?? null, best: s.b || 0, stars: main ? hasStars(f, t) : s.s || 0, ...characters() }; },
+      open(type, m, error) {
+        if (type === 'exit') return finish(); if (error || type === 'ready') return; const s = read(g.id) || {};
+        if (type === 'save') s.d = m.data;
+        if (type === 'result') {
+          s.b = Math.max(s.b || 0, m.score); const soFar = main ? hasStars(f, t) : s.s || 0;
+          if (m.stars > soFar) {
+            const old = state(f), plus = (m.stars - soFar) * (main ? STAR : BONUS_STAR); reward.stars = m.stars; profile.p += plus; reward.points += plus; LN.notify(S.rewardStar(m.stars) + ' ' + S.plus(plus));
+            if (main) {
+              stars[k] = m.stars; store('stars', stars); reward.free.push(...f.topics.filter((x, i) => old[i] === 'locked' && !lock(f, x) && previous(f, x).includes(t)).map(x => S.goneFree(w(x.name))));
+              if (!soFar && t.challengers.length) reward.free.push(S.bonusFree(Math.min(2, t.challengers.length)));
             } else s.s = m.stars;
           }
-          if (m.final) { lohn.gespielt = true; if (s.r?.[0] !== heute()) s.r = [heute(), 0]; if (m.score > 0 && Date.now() - seit >= 20000 && s.r[1] < RUNDEN) { s.r[1]++; profil.p += RUNDE; lohn.punkte += RUNDE; } seit = Date.now(); }
-          sichere();
+          if (m.final) { reward.played = true; if (s.r?.[0] !== today()) s.r = [today(), 0]; if (m.score > 0 && Date.now() - since >= 20000 && s.r[1] < ROUNDS) { s.r[1]++; profile.p += ROUND; reward.points += ROUND; } since = Date.now(); }
+          saveTo();
         }
-        merke(g.id, s);
+        store(g.id, s);
       } }) };
   }
-  let letzter = null; // Belohnung im offenen Fenster
-  function beende() {
-    if (!laeuft) return; const l = laeuft.lohn; laeuft.ende(); laeuft = null; $('spiel').hidden = true; Welt.pause(false); if (fach) Welt.stand(stand(fach), alleSterne(fach)); schilder(); zeichneStart(); $('los').focus();
-    if (l.gespielt || l.sterne || Date.now() - l.von > 30000) { l.gespielt = true; merke(l.g.id, { ...lies(l.g.id), g: 1 }); } if (!l.punkte && !(l.gespielt && !wertung[l.g.id])) return weiter(l);
-    $('meldung').classList.remove('da'); letzter = l; zeichneLohn(); $('lohn').showModal(); if (l.punkte) Welt.tanze(7);
+  let last = null; // reward in the open window
+  function finish() {
+    if (!running) return; const l = running.reward; running.end(); running = null; $('game').hidden = true; World.pause(false); if (subject) World.state(state(subject), allStars(subject)); signs(); drawStart(); $('go').focus();
+    if (l.played || l.stars || Date.now() - l.from > 30000) { l.played = true; store(l.g.id, { ...read(l.g.id), g: 1 }); } if (!l.points && !(l.played && !score[l.g.id])) return next(l);
+    $('toast').classList.remove('there'); last = l; drawReward(); $('reward').showModal(); if (l.points) World.doDance(7);
   }
-  function zeichneLohn() {
-    const l = letzter; if (!l) return; $('lSterne').innerHTML = l.sterne ? sterneHtml(l.sterne) : ''; $('lTitel').textContent = l.sterne ? S.lohnStern(l.sterne) : S.lohnRunde; $('lPunkte').textContent = l.punkte ? S.plus(l.punkte) : '';
-    $('lFrei').replaceChildren(...l.frei.map(x => el('span', x))); $('lFrage').textContent = S.wieWars(w(l.g.titel)); $('lNote').replaceChildren(gesichter(l.g.id, zeichneLohn));
+  function drawReward() {
+    const l = last; if (!l) return; $('lStars').innerHTML = l.stars ? starsHtml(l.stars) : ''; $('lTitle').textContent = l.stars ? S.rewardStar(l.stars) : S.rewardRound; $('lPoints').textContent = l.points ? S.plus(l.points) : '';
+    $('lFree').replaceChildren(...l.free.map(x => el('span', x))); $('lAsk').textContent = S.howWasIt(w(l.g.title)); $('lRating').replaceChildren(faces(l.g.id, drawReward));
   }
-  // Nach einem Spiel zurueck zur Auswahl, solange dort noch etwas zu entdecken ist
-  function weiter(l) { if (fach === l.f && bonusOffen(l.f, l.t) && ![l.t.champion, ...bonus(l.f, l.t)].every(g => wertung[g.id])) waehle(l.f, l.t); }
+  // After a game back to the picker, as long as there is something left to discover
+  function next(l) { if (subject === l.f && bonusIsOpen(l.f, l.t) && ![l.t.champion, ...bonus(l.f, l.t)].every(g => score[g.id])) choose(l.f, l.t); }
 
-  /* ---------- Bewegen ---------- */
-  const dreh = i => { akt = (i + T.length) % T.length; Welt.zeige(akt); zeichneStart(); };
-  const eintraege = (l, f) => l.map(e => ({ bau: e.bau, farben: e.farben || f.farben, ...(f && { spiel: !!e.champion, ort: f.wege[e.id].slice(0, 2), nach: f.wege[e.id].slice(2).map(id => l.findIndex(x => x.id === id)) }) }));
-  // Wechselt zwischen allen Inseln und der Karte eines Fachs, verdeckt von einer weissen Wolke
-  function welt(f, i, sofort) {
-    const l = f ? f.themen : FAECHER; if (l === T && !sofort) { if (i !== akt) dreh(i); return; }
-    T = l; akt = i; zeichneListe(); zeichneStart();
-    const los = () => f ? Welt.karte(f.id, eintraege(l, f), f.grund, stand(f), alleSterne(f), i, sofort) : Welt.ring(W.id, eintraege(l), i, sofort);
-    if (sofort) return los();
-    $('blende').classList.add('da'); setTimeout(() => { los(); $('blende').classList.remove('da'); }, 280);
+  /* ---------- Moving around ---------- */
+  const turnBy = i => { current = (i + T.length) % T.length; World.showAll(current); drawStart(); };
+  const entries = (l, f) => l.map(e => ({ build: e.build, colors: e.colors || f.colors, ...(f && { game: !!e.champion, place: f.paths[e.id].slice(0, 2), to: f.paths[e.id].slice(2).map(id => l.findIndex(x => x.id === id)) }) }));
+  // Switches between all islands and the map of a subject, hidden by a white cloud
+  function world(f, i, instantly) {
+    const l = f ? f.topics : SUBJECTS; if (l === T && !instantly) { if (i !== current) turnBy(i); return; }
+    T = l; current = i; drawList(); drawStart();
+    const go = () => f ? World.map(f.id, entries(l, f), f.base, state(f), allStars(f), i, instantly) : World.ring(W.id, entries(l), i, instantly);
+    if (instantly) return go();
+    $('fade').classList.add('there'); setTimeout(() => { go(); $('fade').classList.remove('there'); }, 280);
   }
-  // Weltwechsel: mit dem Tornado, wenn man es sehen kann, sonst mit einer Blende
-  function zieheUm(neu, f, i, flug) {
-    const hoch = PORTAL.welten.indexOf(neu) > PORTAL.welten.indexOf(W), los = () => { W = neu; FAECHER = W.faecher; fach = f; merke('welt', W.id); document.body.dataset.alter = W.alter; Welt.umgebung(W.art); T = null; welt(f, i, true); $('hoch').hidden = !f; zeichneWelt(); };
-    if (!flug || ruhig || !Welt.ok) { $('blende').classList.add('da'); setTimeout(() => { los(); $('blende').classList.remove('da'); }, 280); return; }
-    document.body.classList.add('fliegt'); for (const id of ['kopf', 'start', 'zoom', 'bauen', 'fuss']) $(id).inert = true;
-    Welt.fliege(los, hoch, () => { document.body.classList.remove('fliegt'); for (const id of ['kopf', 'start', 'zoom', 'bauen', 'fuss']) $(id).inert = false; LN.melde(S.willkommen(w(W.name))); if (spaeter) { spaeter = false; route(); } });
+  // Changing worlds: with the tornado if you can see it, otherwise with a fade
+  function pullAround(isNew, f, i, flight) {
+    const up = PORTAL.worlds.indexOf(isNew) > PORTAL.worlds.indexOf(W), go = () => { W = isNew; SUBJECTS = W.subjects; subject = f; store('world', W.id); document.body.dataset.age = W.age; World.surroundings(W.kind); T = null; world(f, i, true); $('up').hidden = !f; drawWorld(); };
+    if (!flight || REDUCED || !World.ok) { $('fade').classList.add('there'); setTimeout(() => { go(); $('fade').classList.remove('there'); }, 280); return; }
+    document.body.classList.add('flies'); for (const id of ['head', 'start', 'zoom', 'building', 'foot']) $(id).inert = true;
+    World.flyTo(go, up, () => { document.body.classList.remove('flies'); for (const id of ['head', 'start', 'zoom', 'building', 'foot']) $(id).inert = false; LN.notify(S.welcome(w(W.name))); if (later) { later = false; route(); } });
   }
-  let spaeter = false; // Adresse hat sich waehrend des Flugs geaendert
-  const zeichneWelt = () => { $('alter').querySelector('b').textContent = w(W.name); $('alter').querySelector('small').textContent = S.jahre(W.alter); $('alter').setAttribute('aria-label', `${S.weltWechseln}: ${w(W.name)}, ${S.jahre(W.alter)}`); $('alter').title = S.weltWechseln; };
-  // Weltauswahl: vier Baender uebereinander, unten das Meer, oben das Weltall
-  function zeichneWelten() {
-    $('wvTitel').textContent = ersteWahl ? S.wieAlt : S.welcheWelt; $('wvText').textContent = ersteWahl ? S.wieAltText : S.welcheWeltText; $('wvZu').hidden = ersteWahl;
-    $('wvListe').replaceChildren(...[...PORTAL.welten].reverse().map(x => {
-      const da = x === W && !ersteWahl, b = knopf('', x.id, () => { const erst = ersteWahl; ersteWahl = false; if (erst) { if (x !== W) { W = x; FAECHER = W.faecher; fach = null; document.body.dataset.alter = W.alter; Welt.umgebung(W.art); T = null; } merke('welt', x.id); erster = true; zeichneWelt(); if (location.hash === '#welten') history.replaceState(null, '', '#start'); return route(); } location.hash = x === W ? 'start' : x.id; });
-      b.append(el('span', S.jahre(x.alter), 'jahre'), el('b', w(x.name)), el('small', w(x.fuer) + (da ? ' - ' + S.hierBist : ''))); if (da) b.setAttribute('aria-current', 'true'); return b;
+  let later = false; // the address changed during the flight
+  const drawWorld = () => { $('age').querySelector('b').textContent = w(W.name); $('age').querySelector('small').textContent = S.years(W.age); $('age').setAttribute('aria-label', `${S.worldChanging}: ${w(W.name)}, ${S.years(W.age)}`); $('age').title = S.worldChanging; };
+  // World picker: four bands on top of each other, the sea at the bottom, outer space at the top
+  function drawWorlds() {
+    $('wvTitle').textContent = firstChoice ? S.howOld : S.whichWorld; $('wvText').textContent = firstChoice ? S.howOldText : S.whichWorldText; $('wvClose').hidden = firstChoice;
+    $('wvList').replaceChildren(...[...PORTAL.worlds].reverse().map(x => {
+      const there = x === W && !firstChoice, b = button('', x.id, () => { const firstVisit = firstChoice; firstChoice = false; if (firstVisit) { if (x !== W) { W = x; SUBJECTS = W.subjects; subject = null; document.body.dataset.age = W.age; World.surroundings(W.kind); T = null; } store('world', x.id); first = true; drawWorld(); if (location.hash === '#worlds') history.replaceState(null, '', '#start'); return route(); } location.hash = x === W ? 'start' : x.id; });
+      b.append(el('span', S.years(x.age), 'years'), el('b', w(x.name)), el('small', w(x.target) + (there ? ' - ' + S.hereAre : ''))); if (there) b.setAttribute('aria-current', 'true'); return b;
     }));
   }
-  // Adressen: #welten (Auswahl), #tiefsee, #inselwelt, #himmel, #weltall (eine Welt), #start (Inseln der eigenen Welt), #mathe (Karte), #mathe-brueche (Ort), #umkleide, #pets, #werkstatt
-  let erster = true;
+  // Addresses: #worlds (picker), #deepsea, #islands, #sky, #outerspace (one world), #start (islands of your own world), #maths (map), #maths-fractions (place), #wardrobe, #pets, #workshop
+  let first = true;
   function route() {
-    if (Welt.ok && Welt.unterwegs()) return spaeter = true;
-    let h = location.hash.slice(1); $('auswahl').close(); if (h.startsWith('stand-')) { const code = h; history.replaceState(null, '', '#start'); setTimeout(() => Umzug.frage(code)); h = 'start'; } // Spielstand aus dem QR-Code
-    if (h === 'impressum' || h === 'datenschutz') { const was = h; history.replaceState(null, '', '#start'); setTimeout(() => Recht.auf(was)); h = 'start'; }
-    const laden = h === 'umkleide' || h === 'pets', bau = h === 'werkstatt', wahlAuf = ersteWahl && !bau || h === 'welten'; beende(); $('welten').hidden = !wahlAuf; if (wahlAuf) zeichneWelten();
-    $('werkstatt').hidden = !bau; if (bau) Werkstatt.auf(); else Werkstatt.zu();
-    const anders = !wahlAuf && (laden || (!bau && profil.neu)); if (anders) { if (erster) Welt.umgebung(W.art); Umkleide.auf(profil.neu, h === 'pets' && !profil.neu); } else Umkleide.zu();
-    if (!laden && !bau && !wahlAuf || erster) {
-      const [fid, tid] = h.split('-'), alt = fach, ziel = PORTAL.welten.find(x => x.id === fid) || PORTAL.weltVon(fid) || W, um = ziel !== W, f = ziel.faecher.find(x => x.id === fid) || null, ti = f ? f.themen.findIndex(t => t.id === tid) : -1; if (um && erster) { W = ziel; FAECHER = W.faecher; merke('welt', W.id); T = null; } if (erster) { document.body.dataset.alter = W.alter; Welt.umgebung(W.art); zeichneWelt(); }
-      if (um && !erster) zieheUm(ziel, f, f ? Math.max(0, ti) : 0, !f);
-      else if (fach = f) { const spielbar = f.themen.findIndex(t => t.champion && !sperre(f, t)); welt(f, ti >= 0 ? ti : T === f.themen ? akt : Math.max(0, spielbar), erster); }
-      else welt(null, T === FAECHER ? akt : Math.max(0, FAECHER.indexOf(alt)), erster);
-      $('hoch').hidden = !f; erster = false;
+    if (World.ok && World.travel()) return later = true;
+    let h = location.hash.slice(1); $('picker').close(); if (h.startsWith('state-')) { const code = h; history.replaceState(null, '', '#start'); setTimeout(() => Transfer.ask(code)); h = 'start'; } // progress from the QR code
+    if (h === 'imprint' || h === 'privacy') { const what = h; history.replaceState(null, '', '#start'); setTimeout(() => Legal.open(what)); h = 'start'; }
+    const shop = h === 'wardrobe' || h === 'pets', build = h === 'workshop', choiceOpen = firstChoice && !build || h === 'worlds'; finish(); $('worlds').hidden = !choiceOpen; if (choiceOpen) drawWorlds();
+    $('workshop').hidden = !build; if (build) Workshop.open(); else Workshop.close();
+    const different = !choiceOpen && (shop || (!build && profile.isNew)); if (different) { if (first) World.surroundings(W.kind); Wardrobe.open(profile.isNew, h === 'pets' && !profile.isNew); } else Wardrobe.close();
+    if (!shop && !build && !choiceOpen || first) {
+      const [fid, tid] = h.split('-'), old = subject, target = PORTAL.worlds.find(x => x.id === fid) || PORTAL.worldFrom(fid) || W, around = target !== W, f = target.subjects.find(x => x.id === fid) || null, ti = f ? f.topics.findIndex(t => t.id === tid) : -1; if (around && first) { W = target; SUBJECTS = W.subjects; store('world', W.id); T = null; } if (first) { document.body.dataset.age = W.age; World.surroundings(W.kind); drawWorld(); }
+      if (around && !first) pullAround(target, f, f ? Math.max(0, ti) : 0, !f);
+      else if (subject = f) { const playable = f.topics.findIndex(t => t.champion && !lock(f, t)); world(f, ti >= 0 ? ti : T === f.topics ? current : Math.max(0, playable), first); }
+      else world(null, T === SUBJECTS ? current : Math.max(0, SUBJECTS.indexOf(old)), first);
+      $('up').hidden = !f; first = false;
     }
-    const weg = bau || anders || wahlAuf; Welt.pause(weg); for (const id of ['kopf', 'start']) $(id).hidden = weg; $('zoom').hidden = weg || !Welt.ok; $('bauen').hidden = weg; if (wahlAuf) $('welten').scrollTop = 0;
+    const gone = build || different || choiceOpen; World.pause(gone); for (const id of ['head', 'start']) $(id).hidden = gone; $('zoom').hidden = gone || !World.ok; $('building').hidden = gone; if (choiceOpen) $('worlds').scrollTop = 0;
   }
-  const heim = () => location.hash = fach ? fach.id : 'start';
-  function setzeSprache(l) {
-    LN.sp = l; S = TEXTE[l]; document.documentElement.lang = l; $('marke').textContent = w(PORTAL.name);
+  const home = () => location.hash = subject ? subject.id : 'start';
+  function setLanguage(l) {
+    LN.lang = l; S = TEXTS[l]; document.documentElement.lang = l; $('brand').textContent = w(PORTAL.name);
     document.querySelectorAll('[data-t]').forEach(n => n.textContent = S[n.dataset.t]); document.querySelectorAll('[data-l]').forEach(n => n.setAttribute('aria-label', S[n.dataset.l]));
-    document.querySelectorAll('.sprachwahl').forEach(n => n.value = l); zeichneKopf(); zeichneWelt(); zeichneWelten(); zeichneListe(); zeichneStart(); Umkleide.zeichne(); Umzug.zeichne(); zeichneWahl(); Werkstatt.zeichne(); Recht.zeichne();
+    document.querySelectorAll('.languagePicker').forEach(n => n.value = l); drawHead(); drawWorld(); drawWorlds(); drawList(); drawStart(); Wardrobe.draw(); Transfer.draw(); drawChoice(); Workshop.draw(); Legal.draw();
   }
 
-  function starte() {
-    $('wvSturm').innerHTML = Array.from({ length: 30 }, (_, i) => { const u = i / 29; return `<ellipse cx="${(100 + Math.sin(i * .55) * 16).toFixed(1)}" cy="${(790 - u * 770).toFixed(0)}" rx="${(9 + u ** 1.4 * 78).toFixed(1)}" ry="${(4 + u * 13).toFixed(1)}" pathLength="100" stroke-dasharray="${58 + i * 7 % 24} 14" stroke-width="${(5 + u * 8).toFixed(1)}" opacity="${(.92 - (i % 3) * .2).toFixed(2)}" style="animation-delay:${(-i * .21).toFixed(2)}s"/>`; }).join('');
-    document.querySelectorAll('.sprachwahl').forEach(n => { n.append(...Object.entries(TEXTE).map(([k, t]) => new Option(t.sprache, k))); n.onchange = e => { merke('sprache', e.target.value); setzeSprache(e.target.value); }; });
-    $('links').onclick = () => dreh(akt - 1); $('rechts').onclick = () => dreh(akt + 1);
-    $('los').onclick = () => {
-      const e = T[akt]; if (e.themen) return location.hash = e.id; const zu = sperre(fach, e); if (zu) return dreh(T.indexOf(zu));
-      if (e.champion) return bonusOffen(fach, e) ? waehle(fach, e) : spiele(fach, e); const n = naechstes(); if (n) location.hash = '#' + key(...n); if (n?.[0] === fach) dreh(T.indexOf(n[1]));
+  function launch() {
+    $('wvStorm').innerHTML = Array.from({ length: 30 }, (_, i) => { const u = i / 29; return `<ellipse cx="${(100 + Math.sin(i * .55) * 16).toFixed(1)}" cy="${(790 - u * 770).toFixed(0)}" rx="${(9 + u ** 1.4 * 78).toFixed(1)}" ry="${(4 + u * 13).toFixed(1)}" pathLength="100" stroke-dasharray="${58 + i * 7 % 24} 14" stroke-width="${(5 + u * 8).toFixed(1)}" opacity="${(.92 - (i % 3) * .2).toFixed(2)}" style="animation-delay:${(-i * .21).toFixed(2)}s"/>`; }).join('');
+    document.querySelectorAll('.languagePicker').forEach(n => { n.append(...Object.entries(TEXTS).map(([k, t]) => new Option(t.language, k))); n.onchange = e => { store('language', e.target.value); setLanguage(e.target.value); }; });
+    $('left').onclick = () => turnBy(current - 1); $('right').onclick = () => turnBy(current + 1);
+    $('go').onclick = () => {
+      const e = T[current]; if (e.topics) return location.hash = e.id; const close = lock(subject, e); if (close) return turnBy(T.indexOf(close));
+      if (e.champion) return bonusIsOpen(subject, e) ? choose(subject, e) : games(subject, e); const n = nextUp(); if (n) location.hash = '#' + key(...n); if (n?.[0] === subject) turnBy(T.indexOf(n[1]));
     };
-    $('alter').onclick = () => location.hash = 'welten'; $('wvZu').onclick = () => location.hash = 'start';
-    $('hoch').onclick = () => location.hash = 'start'; $('laden').onclick = () => location.hash = 'umkleide'; $('petsAuf').onclick = () => location.hash = 'pets'; $('gruss').onclick = () => { location.hash = 'umkleide'; setTimeout(() => $('uNameFeld').focus(), 60); }; $('sEnde').onclick = beende;
-    $('regelnAuf').onclick = () => $('regeln').showModal(); $('regelnZu').onclick = () => $('regeln').close(); $('regelnMit').onclick = () => { $('regeln').close(); Umzug.auf(); }; $('lZu').onclick = () => $('lohn').close(); $('lohn').onclose = () => { const l = letzter; letzter = null; if (l) weiter(l); }; $('aZu').onclick = () => $('auswahl').close(); $('auswahl').onclose = () => wahl = null;
-    $('nah').onclick = () => Welt.zoome(.75); $('fern').onclick = () => Welt.zoome(1.33);
-    if (Welt.ok) { Welt.auf.wechsel = dreh; Welt.auf.klick = i => { if (i !== akt) dreh(i); else $('los').click(); }; }
+    $('age').onclick = () => location.hash = 'worlds'; $('wvClose').onclick = () => location.hash = 'start';
+    $('up').onclick = () => location.hash = 'start'; $('shop').onclick = () => location.hash = 'wardrobe'; $('petsOpen').onclick = () => location.hash = 'pets'; $('greeting').onclick = () => { location.hash = 'wardrobe'; setTimeout(() => $('uNameField').focus(), 60); }; $('sEnd').onclick = finish;
+    $('rulesOpen').onclick = () => $('rules').showModal(); $('rulesClose').onclick = () => $('rules').close(); $('rulesWith').onclick = () => { $('rules').close(); Transfer.open(); }; $('lClose').onclick = () => $('reward').close(); $('reward').onclose = () => { const l = last; last = null; if (l) next(l); }; $('aClose').onclick = () => $('picker').close(); $('picker').onclose = () => choice = null;
+    $('near').onclick = () => World.zoomTo(.75); $('away').onclick = () => World.zoomTo(1.33);
+    if (World.ok) { World.open.change = turnBy; World.open.clickSound = i => { if (i !== current) turnBy(i); else $('go').click(); }; }
     addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !$('welten').hidden && !ersteWahl) return location.hash = 'start'; if (laeuft || Welt.ok && Welt.unterwegs() || document.querySelector('dialog[open]') || $('start').hidden) return;
-      if (e.key === 'Escape' && fach) location.hash = 'start'; if (e.key === '+') Welt.zoome(.8); if (e.key === '-') Welt.zoome(1.25);
+      if (e.key === 'Escape' && !$('worlds').hidden && !firstChoice) return location.hash = 'start'; if (running || World.ok && World.travel() || document.querySelector('dialog[open]') || $('start').hidden) return;
+      if (e.key === 'Escape' && subject) location.hash = 'start'; if (e.key === '+') World.zoomTo(.8); if (e.key === '-') World.zoomTo(1.25);
       const r = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!r || e.target.tagName === 'SELECT') return;
-      if (T === FAECHER) { if (r[0]) dreh(akt + r[0]); } else { const i = Welt.richtung(...r); if (i >= 0) dreh(i); }
+      if (T === SUBJECTS) { if (r[0]) turnBy(current + r[0]); } else { const i = World.direction(...r); if (i >= 0) turnBy(i); }
     });
-    addEventListener('hashchange', route); Welt.avatar(profil.a); Welt.pets?.(team()); sichere(); route(); setzeSprache(LN.sp); meldeAlle(); $('lAnonym').hidden = $('aAnonym').hidden = !PORTAL.zaehldienst;
+    addEventListener('hashchange', route); World.avatar(profile.a); World.pets?.(team()); saveTo(); route(); setLanguage(LN.lang); notifyAll(); $('lAnonymous').hidden = $('aAnonymous').hidden = !PORTAL.counter;
   }
-  // Spielstand von einem anderen Geraet dazunehmen: bessere Sterne und alles Gekaufte bleiben, bei Punkten gilt der hoehere Wert
-  function uebernimm(n) {
-    for (const k in n.sterne) sterne[k] = Math.max(sterne[k] || 0, n.sterne[k]); merke('sterne', sterne);
-    profil.k = [...new Set([...profil.k, ...n.k])]; profil.p = profil.neu ? n.p : Math.max(profil.p, n.p); profil.a = { ...n.a }; profil.neu = false; for (const id in n.t) profil.t[id] = { ...profil.t[id], ...n.t[id], l: Math.max(n.t[id].l, profil.t[id]?.l || 1) }; if (n.m.length) profil.m = n.m; sichere(); Welt.avatar(profil.a); Welt.pets?.(team());
-    if (fach) Welt.stand(stand(fach), alleSterne(fach)); schilder(); zeichneStart(); route();
+  // Add progress from another device: better stars and everything bought are kept, for points the higher value counts
+  function adopt(n) {
+    for (const k in n.stars) stars[k] = Math.max(stars[k] || 0, n.stars[k]); store('stars', stars);
+    profile.k = [...new Set([...profile.k, ...n.k])]; profile.p = profile.isNew ? n.p : Math.max(profile.p, n.p); profile.a = { ...n.a }; profile.isNew = false; for (const id in n.t) profile.t[id] = { ...profile.t[id], ...n.t[id], l: Math.max(n.t[id].l, profile.t[id]?.l || 1) }; if (n.m.length) profile.m = n.m; saveTo(); World.avatar(profile.a); World.pets?.(team());
+    if (subject) World.state(state(subject), allStars(subject)); signs(); drawStart(); route();
   }
-  return { welt: () => W, wertung, sterne, uebernimm, profil, sichere, heim, starte, kraft, team, figuren, GESCHENK };
+  return { world: () => W, score, stars, adopt, profile, saveTo, home, launch, power, team, characters, PRESENT };
 })();

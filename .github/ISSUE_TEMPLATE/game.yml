@@ -1,0 +1,62 @@
+name: Submit a game / Spiel einreichen
+description: Your own learning game for Levelnado / Dein selbst gebautes Lernspiel für Levelnado
+title: "Game: "
+labels: ["game"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Great that you built a game! Everything here is public, including your GitHub name.
+        Super, dass du ein Spiel gebaut hast! Alles hier ist öffentlich, auch dein GitHub-Name.
+  - type: upload
+    id: file
+    attributes:
+      label: Game file / Spieldatei
+      description: One single HTML file, 5 MB at most. / Eine einzige HTML-Datei, höchstens 5 MB.
+    validations:
+      required: true
+      accept: ".html,.htm"
+  - type: input
+    id: name
+    attributes:
+      label: Name to show with the game / Name, der beim Spiel stehen soll
+      description: Real name or nickname. / Echter Name oder Spitzname.
+    validations:
+      required: true
+  - type: input
+    id: age
+    attributes:
+      label: Age / Alter
+      placeholder: 10-12
+    validations:
+      required: true
+  - type: input
+    id: level
+    attributes:
+      label: Level or topic / Level oder Thema
+      placeholder: maths-fractions
+    validations:
+      required: true
+  - type: input
+    id: ai
+    attributes:
+      label: AI and model or "Real Human" / KI und Modell oder "Real Human"
+      description: 'Optional. "Real Human" means built entirely without AI. Counts in the top list by AI, including open models on your own computer. / Freiwillig. "Real Human" heißt: ganz ohne KI gebaut. Zählt in der Bestenliste nach KI, auch für offene Modelle auf dem eigenen Rechner.'
+  - type: textarea
+    id: idea
+    attributes:
+      label: What is special about your game? / Was ist das Besondere an deinem Spiel?
+      description: Optional / Freiwillig
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Please confirm / Bitte bestätigen
+      options:
+        - label: I tested the game on the Levelnado workbench. / Ich habe das Spiel auf der Werkbank von Levelnado getestet.
+          required: true
+        - label: I built the game and may share it. It is under the MIT licence, others may copy and improve it. / Ich habe das Spiel gebaut und darf es weitergeben. Es steht unter der MIT-Lizenz, andere dürfen es kopieren und verbessern.
+          required: true
+        - label: The game, the name and the details in the file may be shown on Levelnado. / Das Spiel, der Name und die Angaben in der Datei dürfen auf Levelnado stehen.
+          required: true
+        - label: I am at least 16 years old, or my parents agree. / Ich bin mindestens 16 Jahre alt, oder meine Eltern sind einverstanden.
+          required: true
