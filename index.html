@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Levelnado</title>
+<meta name="claude:search" content="Levelnado, ein Portal für kostenlose Lernspiele vom Kindergarten bis Klasse 10. Vier 3D-Welten für vier Altersstufen: Unterwasserwelt, Inselwelt, Himmelswelt und Weltall, verbunden durch einen Tornado. Jede Insel ist ein Fach mit einer Karte aus Leveln und Wegen. Kinder laufen mit einer eigenen Spielfigur zu den Orten, sammeln in Spielen Sterne und Punkte und holen sich in der Umkleide Kleidung, Tänze und Figuren. Unter Spiele bauen zeigt ein Mini-Spiel, was gute Spiele ausmacht. Ein Ideen-Würfel, eine Startdatei zum Programmieren und ein fertiger Bauauftrag helfen beim eigenen Spiel.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="stil.css">
+<link rel="stylesheet" href="werkstatt.css">
+</head>
+<body data-alter="10-12">
+<canvas id="welt" aria-hidden="true"></canvas>
+
+<header id="kopf">
+  <a id="marke" href="#start"></a>
+  <button id="hoch" class="klar" data-t="alleFaecher" hidden></button>
+  <button id="alter"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.500h18M5 9h13M8 13.500h9M10 18h5M11.500 22h1.500"/></svg><span><b></b><small></small></span></button>
+  <div id="beutel"><span id="konto" role="img"><span class="muenze"></span><b id="muenzen"></b></span><button id="laden" data-l="laden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 8h15l1.300 12.200a1.600 1.600 0 0 1-1.600 1.800H4.800a1.600 1.600 0 0 1-1.600-1.800z"/><path class="henkel" d="M8 11V6.500a4 4 0 0 1 8 0V11"/></svg></button><button id="petsAuf" data-l="pets"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="5" cy="11" rx="2.300" ry="3"/><ellipse cx="9.300" cy="6" rx="2.400" ry="3.200"/><ellipse cx="14.700" cy="6" rx="2.400" ry="3.200"/><ellipse cx="19" cy="11" rx="2.300" ry="3"/><path d="M12 11.500c3 0 6 3.600 6 6.600 0 2.200-1.600 3.200-3.300 2.900-1.800-.4-3.600-.4-5.400 0-1.700.3-3.300-.7-3.300-2.900 0-3 3-6.600 6-6.600z"/></svg></button></div>
+  <select id="sprache" class="klar sprachwahl" data-l="spracheWaehlen"></select>
+  <button id="regelnAuf" class="klar" data-l="regeln"><span data-t="regeln"></span></button>
+</header>
+
+<div id="blende"></div>
+<main id="start">
+  <button id="gruss"></button>
+  <div id="schilder"></div>
+  <div id="titel" aria-live="polite">
+    <p id="fach"></p>
+    <h1 id="name"></h1>
+    <p id="stand"></p>
+  </div>
+  <div id="unten">
+    <div id="aktionen">
+      <button id="links" class="pfeil" data-l="links"><svg viewBox="0 0 24 24"><path d="M16 3 6 12l10 9z"/></svg></button>
+      <button id="los" class="dick"></button>
+      <button id="rechts" class="pfeil" data-l="rechts"><svg viewBox="0 0 24 24"><path d="m8 3 10 9L8 21z"/></svg></button>
+    </div>
+    <nav id="inseln" data-l="inseln"></nav>
+  </div>
+</main>
+<div id="zoom">
+  <button id="nah" class="klar" data-l="groesser"><svg viewBox="0 0 24 24"><path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z"/></svg></button>
+  <button id="fern" class="klar" data-l="kleiner"><svg viewBox="0 0 24 24"><path d="M4 10h16v4H4z"/></svg></button>
+</div>
+<a id="bauen" href="#werkstatt" data-t="bauen"></a>
+
+<section id="welten" hidden aria-labelledby="wvTitel">
+  <div id="wvKopf"><div><h1 id="wvTitel"></h1><p id="wvText"></p></div><select class="klar sprachwahl" data-l="spracheWaehlen"></select><button id="wvZu" class="klar" data-t="zu"></button></div>
+  <div id="wvFeld"><div id="wvListe"></div><svg id="wvSturm" viewBox="0 0 200 800" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+</section>
+
+<section id="umkleide" hidden aria-labelledby="uTitel">
+  <canvas id="buehne" aria-hidden="true"></canvas>
+  <div id="uTafel">
+    <div id="uKopf"><h2 id="uTitel"></h2><p class="guthaben"><span class="muenze" aria-hidden="true"></span><b id="uPunkte"></b></p></div>
+    <div id="uArt"><button data-t="pIch"></button><button data-t="pets"></button></div>
+    <div id="uName"><label for="uNameFeld" data-t="nameFrage"></label><input id="uNameFeld" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="uNameTipp"><small id="uNameTipp" data-t="nameTipp"></small></div>
+    <nav id="uRegale"></nav>
+    <div id="uInhalt"><div id="uPet" hidden></div><div id="uDinge"></div><div id="uMensch"></div></div>
+    <div id="uFuss"><div><p id="uHinweis"></p><button id="uMit"></button></div><button id="uKauf" class="dick" hidden></button><button id="uFertig" class="dick"></button></div>
+  </div>
+</section>
+
+<section id="werkstatt" hidden>
+  <div class="band kopf"><header><a href="#start" id="wMarke">Levelnado</a><span data-t="werkstatt"></span><select id="wSprache" class="sprachwahl" data-l="spracheWaehlen"></select><button id="wHeim" data-t="zurWelt"></button></header>
+    <svg id="wInseln" viewBox="0 0 1440 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div id="wHeld"><div><h1 data-t="wTitel"></h1><p class="gross" data-t="wText"></p><button id="wLos" class="dick" data-t="wLos"></button></div>
+      <div id="labor" role="group"><p id="lStand" aria-live="polite"></p><div id="lSchalter"></div><div id="lSchirm"><svg id="lBild" viewBox="0 0 480 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><p id="lRuf" role="status"></p><div id="lPult"></div></div></div></div></div>
+  <div class="band wein" id="wGut"><h2 data-t="gutTitel"></h2><p class="gross" data-t="gutText"></p><ul id="wRegeln"></ul></div>
+  <div class="band gelb" id="wBauen"><h2 data-t="bTitel"></h2><p class="gross" data-t="bText"></p>
+    <ol>
+      <li><h3 data-t="b1"></h3><div class="reihe"><label for="bAlter"><span data-t="bAlter"></span><select id="bAlter"></select></label><label for="bInsel"><span data-t="bInsel"></span><select id="bInsel"></select></label><label for="bLevel"><span data-t="bLevel"></span><select id="bLevel"></select></label></div><label for="bThema" class="hoch" id="bThemaZeile" hidden><span data-t="bThema"></span><input id="bThema" maxlength="80" autocomplete="off"><small data-t="bThemaT"></small></label><p id="bZiel"></p><p id="bChampion"></p></li>
+      <li><h3 data-t="b2"></h3><p data-t="b2t"></p><div id="bWuerfel"></div><button id="bAlle" data-t="wuerfeln"></button><label for="bIdee" class="hoch"><span data-t="bIdee"></span><textarea id="bIdee" rows="3" maxlength="600"></textarea></label></li>
+      <li><h3 data-t="b3"></h3><p data-t="b3t"></p><div class="reihe felder"><label for="bName" class="hoch"><span data-t="bName"></span><input id="bName" maxlength="40" autocomplete="off" spellcheck="false"><small data-t="bNameT"></small></label><label for="bGit" class="hoch"><span data-t="bGit"></span><input id="bGit" maxlength="39" autocomplete="off" autocapitalize="none" spellcheck="false"><small data-t="bGitT"></small></label></div><label for="bPrompt"><input type="checkbox" id="bPrompt" aria-describedby="bPromptT"><span data-t="bPrompt"></span></label><small id="bPromptT" data-t="bPromptT"></small></li>
+      <li><h3 data-t="b4"></h3><p data-t="b4t"></p><div class="wege"><div><h4 data-t="bSelbst"></h4><p data-t="bSelbstT"></p><button id="bStart" class="haupt" data-t="bStart"></button></div><div><h4 data-t="bMitKi"></h4><p data-t="bMitKiT"></p><button id="bKopie" class="haupt" data-t="auftrag"></button><p class="klein" data-t="alter13"></p></div></div><details id="bAuftrag"><summary data-t="bZeig"></summary><pre id="bText"></pre></details></li>
+      <li><h3 data-t="b5"></h3><p data-t="b5t"></p><div id="bSaetze"></div></li>
+    </ol></div>
+  <div class="band pfirsich" id="wPruef"><h2 data-t="pruefstand"></h2><p class="gross" data-t="pruefText"></p>
+    <div class="reihe"><label class="haupt"><input type="file" id="wDatei" accept=".html,text/html"><span data-t="datei"></span></label><button id="wNochmal" data-t="nochmal" hidden></button><button id="wFrisch" data-t="frisch" hidden></button><label id="wPetZeile" for="wPetWahl" hidden><span data-t="wPets"></span><select id="wPetWahl"></select></label><b id="wSpielname"></b></div><p id="wInfo"></p>
+    <div id="wRahmen" hidden></div>
+    <div class="zwei"><div><h3 data-t="autoT"></h3><ul id="wPruefungen"></ul></div><div><h3 data-t="selbstT"></h3><div id="wSelbst"></div><p id="wSelbstOk" role="status"></p></div></div>
+    <h3 data-t="protokoll"></h3><ul id="wLog"></ul></div>
+  <div class="band wein" id="wEinreichen"><h2 data-t="ein"></h2><p class="gross" data-t="einText"></p><p id="wEin" role="status"></p><div class="drei"><div><label class="haupt" id="wUploadKnopf"><input type="file" id="wUpload" accept=".html,.htm,text/html"><span data-t="einHtml"></span></label><p data-t="einHtmlT"></p><div id="wPaket" role="status"></div><label id="wMailFeld" hidden><span data-t="einMail"></span><input type="email" id="wMail" autocomplete="email" maxlength="120"><small data-t="einMailT"></small></label><button id="wSenden" data-t="einSenden" disabled hidden></button></div><div><a id="wEinIssue" class="haupt" target="_blank" rel="noopener" data-t="einMit"></a><p data-t="einMitT"></p></div><div><a id="wEinPr" class="haupt" target="_blank" rel="noopener" data-t="einPr"></a><p data-t="einPrT"></p></div></div></div>
+  <div class="band glut" id="wRang"><h2 data-t="rang"></h2><p class="gross" data-t="rangText"></p><div id="wListen"></div></div>
+  <div class="band"><h2 data-t="themen"></h2><p class="gross" data-t="wListeText"></p><h3 data-t="fAlter"></h3><div id="wAlter" class="wahl"></div><h3 id="fInselT" data-t="fInsel"></h3><div id="wFilter" class="wahl"></div><label id="wFreiZeile"><input type="checkbox" id="wFrei"><span data-t="nurFrei"></span></label><div id="wListe"></div></div>
+  <div class="band wein"><h2 data-t="api"></h2><p class="gross" data-t="apiText"></p><div class="zwei"><div id="wApi"></div><div><pre id="wCode"></pre><button id="wCodeKopie" class="haupt" data-t="apiKopieren"></button><p data-t="punkteRegel"></p></div></div></div>
+</section>
+
+<dialog id="regeln">
+  <h2 data-t="regeln"></h2>
+  <ol>
+    <li data-t="r1"></li>
+    <li data-t="r2"></li>
+    <li data-t="r3"></li>
+  </ol>
+  <p data-t="r4"></p>
+  <button id="regelnMit" class="link" data-t="mitnehmen"></button>
+  <button id="regelnZu" class="dick" data-t="klar"></button>
+</dialog>
+<dialog id="umzug" aria-labelledby="mTitel">
+  <h2 id="mTitel"></h2>
+  <div id="mRaus">
+    <p data-t="mText"></p>
+    <canvas id="mBild" role="img" aria-label="QR-Code"></canvas>
+    <p data-t="mFoto" class="klein"></p>
+    <p data-t="mCode"></p>
+    <code id="mCode"></code>
+    <button id="mKopie" class="link" data-t="mKopieren"></button>
+  </div>
+  <form id="mRein">
+    <label for="mFeld" id="mEin" data-t="mEin"></label>
+    <div><input id="mFeld" autocomplete="off" autocapitalize="characters" spellcheck="false" data-l="mFeld"><button class="dick" data-t="mPruefen"></button></div>
+    <p id="mFehler" role="alert"></p>
+  </form>
+  <div id="mFrage"><p id="mInhalt"></p><p data-t="mBleibt"></p><button id="mJa" class="dick" data-t="mJa"></button><button id="mNein" class="link" data-t="mNein"></button></div>
+  <button id="mZu" class="link" data-t="zu"></button>
+</dialog>
+<dialog id="auswahl" aria-labelledby="aTitel">
+  <h2 id="aTitel"></h2>
+  <p id="aText"></p>
+  <div id="aSpiele"></div>
+  <small id="aAnonym" data-t="anonym" hidden></small>
+  <button id="aZu" class="link" data-t="zu"></button>
+</dialog>
+<dialog id="lohn" aria-labelledby="lTitel">
+  <div id="lSterne"></div>
+  <h2 id="lTitel"></h2>
+  <p id="lPunkte"></p>
+  <p id="lFrei"></p>
+  <p id="lFrage"></p>
+  <div id="lNote"></div>
+  <small id="lAnonym" data-t="anonym" hidden></small>
+  <button id="lZu" class="dick" data-t="weiter"></button>
+</dialog>
+
+<section id="spiel" hidden data-l="spiel">
+  <div id="leiste"><b id="sTitel"></b><button id="sEnde" class="klar" data-t="verlassen"></button></div>
+  <div id="rahmen"></div>
+</section>
+<footer id="fuss"><a href="#impressum"></a><a href="#datenschutz"></a></footer>
+<dialog id="recht" aria-labelledby="rTitel">
+  <h2 id="rTitel"></h2>
+  <div id="rInhalt"></div>
+  <button id="rZu" class="dick" data-t="zu"></button>
+</dialog>
+<div id="meldung" role="status"></div>
+
+<script src="lib/three.js"></script>
+<script src="texte.js"></script>
+<script src="bautexte.js"></script>
+<script src="gemeinsam.js"></script>
+<script src="themen.js"></script>
+<script src="inselspiele.js"></script>
+<script src="kitaspiele.js"></script>
+<script src="welten.js"></script>
+<script src="fein.js"></script>
+<script src="gestalt.js"></script>
+<script src="figur.js"></script>
+<script src="pets.js"></script>
+<script src="szenen.js"></script>
+<script src="motive.js"></script>
+<script src="weltraum.js"></script>
+<script src="luftschiff.js"></script>
+<script src="umwelt.js"></script>
+<script src="welt.js"></script>
+<script src="bilder.js"></script>
+<script src="recht.js"></script>
+<script src="portal.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="umzug.js"></script>
+<script src="umkleide.js"></script>
+<script src="labor.js"></script>
+<script src="werkstatt.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+# Laedt die Seite bei jedem Push auf main per FTP zu OVH. Uebertragen wird nur, was sich geaendert hat.
+# Einmalig bei GitHub unter Settings > Secrets and variables > Actions anlegen: FTP_SERVER, FTP_NAME, FTP_PASSWORT
+name: Zu OVH hochladen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ovh
+  cancel-in-progress: false
+jobs:
+  hochladen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - id: zugang
+        env:
+          DA: ${{ secrets.FTP_SERVER != '' && secrets.FTP_NAME != '' && secrets.FTP_PASSWORT != '' }}
+        run: |
+          echo "da=$DA" >> "$GITHUB_OUTPUT"
+          if [ "$DA" != true ]; then echo "::notice::FTP-Zugangsdaten fehlen noch, es wurde nichts hochgeladen."; fi
+      - if: steps.zugang.outputs.da == 'true'
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      # Impressum ohne Angaben darf nicht online gehen
+      - if: steps.zugang.outputs.da == 'true'
+        run: "! grep -E \"anbieter: .*(name|strasse|ort|email): ''\" themen.js"
+      - if: steps.zugang.outputs.da == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_NAME }}
+          password: ${{ secrets.FTP_PASSWORT }}
+          protocol: ftps
+          server-dir: ./www/
+          exclude: |
+            **/.git*
+            **/.git*/**
+            einreichungen/**
+            _headers
+            wrangler.jsonc
+            .assetsignore
+            .nojekyll
+            CNAME
+            README.md
