@@ -1,5 +1,6 @@
-# Uploads the site to OVH by FTP on every push to main. Only what has changed is transferred.
+# Uploads the site to OVH by SFTP on every push to main. Only what has changed is transferred.
 # Create these once on GitHub under Settings > Secrets and variables > Actions: FTP_SERVER, FTP_NAME, FTP_PASSWORT
+# SFTP has to be switched on for the user at OVH (Web hosting > FTP - SSH). OVH offers no encrypted FTP (FTPS)
 name: Upload to OVH
 on:
   push:
@@ -23,24 +24,14 @@ jobs:
           if [ "$READY" != true ]; then echo "::notice::The FTP access details are still missing, nothing was uploaded."; fi
       - if: steps.access.outputs.ready == 'true'
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
       # A legal notice without details must not go online. If the details cannot be found at all, the upload stops as well
       - if: steps.access.outputs.ready == 'true'
         run: "grep -q 'provider: {' topics.js && ! grep -E \"provider: .*(name|street|place|email): ''\" topics.js"
       - if: steps.access.outputs.ready == 'true'
-        uses: SamKirkland/FTP-Deploy-Action@110f9186c050f71550953127052e77650219c287 # v4.4.0
-        with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_NAME }}
-          password: ${{ secrets.FTP_PASSWORT }}
-          protocol: ftps
-          server-dir: ./www/
-          exclude: |
-            **/.git*
-            **/.git*/**
-            submissions/**
-            _headers
-            wrangler.jsonc
-            .assetsignore
-            .nojekyll
-            CNAME
-            README.md
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_NAME: ${{ secrets.FTP_NAME }}
+          FTP_PASSWORT: ${{ secrets.FTP_PASSWORT }}
+        run: .github/upload.sh
