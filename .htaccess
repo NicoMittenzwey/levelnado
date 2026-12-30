@@ -1,24 +1,24 @@
-# Regeln fuer das Webhosting bei OVH (Apache)
+# Rules for the web hosting at OVH (Apache)
 Options -Indexes
 AddDefaultCharset utf-8
 
-# Immer https://levelnado.com, denn die Spielstaende haengen genau an dieser Adresse. SSL muss vorher bei OVH eingeschaltet sein.
+# Always https://levelnado.com, because saved progress is tied to exactly this address. SSL has to be switched on at OVH first.
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
 RewriteCond %{SERVER_PORT} ^80$
 RewriteRule ^ https://levelnado.com%{REQUEST_URI} [R=301,L]
-# Versteckte Dateien nicht ausliefern, .well-known braucht das SSL-Zertifikat
+# Do not serve hidden files, the SSL certificate needs .well-known
 RewriteRule (^|/)\.(?!well-known/) - [F]
 </IfModule>
 
 <IfModule mod_headers.c>
 Header set X-Content-Type-Options "nosniff"
-# Vor jedem Oeffnen nachfragen, ob es etwas Neues gibt. Sonst mischen sich nach einem Update alte und neue Dateien.
+# Ask before every opening whether there is something new. Otherwise old and new files get mixed after an update.
 <FilesMatch "\.(html|js|css)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
-# Die Hauptseite laedt nur eigene Skripte. unsafe-inline brauchen die Spiele im Pruefstand.
+# The main page only loads its own scripts. The games on the workbench need unsafe-inline.
 <Files "index.html">
 Header set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 </Files>
