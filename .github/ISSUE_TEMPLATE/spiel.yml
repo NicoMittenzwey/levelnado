@@ -40,8 +40,8 @@ body:
   - type: input
     id: ki
     attributes:
-      label: Womit gebaut? / Made with?
-      description: Freiwillig, zum Beispiel ein Programm oder eine KI. / Optional, for example a tool or an AI.
+      label: KI und Modell oder "Real Human" / AI and model or "Real Human"
+      description: 'Freiwillig. "Real Human" heißt: ganz ohne KI gebaut. Zählt in der Bestenliste nach KI, auch für offene Modelle auf dem eigenen Rechner. / Optional. "Real Human" means built entirely without AI. Counts in the top list by AI, including open models on your own computer.'
   - type: textarea
     id: idee
     attributes:

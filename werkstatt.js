@@ -1,11 +1,11 @@
 // Werkstatt fuer alle, die Spiele bauen: Kriterien, Baukasten mit Ideen-Wuerfel, Pruefstand, Level, Schnittstelle. Das Mini-Spiel oben steht in labor.js.
 window.Werkstatt = (() => {
-  const { $, w, el, knopf } = LN; let offen = false, filter = 'alle', nurFrei = false, lauf = null, spiel = null, stand = null, log = [], P = {}, zahlen = {}, info = null;
+  const { $, w, el, knopf } = LN; let offen = false, filter = 'alle', nurFrei = false, lauf = null, spiel = null, stand = null, log = [], P = {}, zahlen = {}, info = null, nachKi = false;
   const S = () => TEXTE[LN.sp], lb = a => a.map(x => S().lb(...x.split('.'))).join(', '), plan = (f, t) => t.plan ? w(t.plan) : S().plan(w(f.name), lb(t.gym), lb(t.os));
 const FA = a => PORTAL.welten.find(x => x.alter === a)?.faecher, eigen = () => !FA(bau.alter); // Altersstufen ohne Welt haben keine Level, dort zaehlt das eigene Thema
   const infoDaten = () => { const n = $('bName').value.trim(), h = LN.gitName($('bGit').value.trim().replace(/^@/, '')), i = $('bIdee').value.trim(); return { creator: n, ...(h && { github: h }), age: bau.alter, level: eigen() ? `${bau.f.id}: ${$('bThema').value.trim()}` : `${bau.f.id}-${bau.t.id}`, model: LN.MODELL, ...($('bPrompt').checked && i && { prompt: i }) }; }, infoBlock = () => LN.infoBlock(infoDaten());
   // Startdatei fuer alle, die selbst programmieren: ein winziges Spiel, das jede Pruefung der Werkbank besteht
-  const startdatei = () => { const k = S().startKommentar, { model, ...i } = infoDaten(); return `<!DOCTYPE html>
+  const startdatei = () => { const k = S().startKommentar, i = infoDaten(); if ($('bHuman').checked) i.model = LN.HUMAN; else delete i.model; return `<!DOCTYPE html>
 <!-- ${k[0]} -->
 <html lang="${LN.sp}">
 <head>
@@ -110,20 +110,20 @@ Levelnado.start(m => {
     $('wListe').replaceChildren(...l);
   }
 
-  /* ---------- Bestenlisten: aus von in themen.js, Bewertungen vom Zaehldienst ---------- */
+  /* ---------- Bestenlisten: aus von und ki in themen.js, Bewertungen vom Zaehldienst ---------- */
   const HAUS = 'Levelnado'; // eigene Spiele der Plattform zaehlen bei den Erbauern nicht mit
   function rangliste() {
-    const alle = PORTAL.alleFaecher.flatMap(f => f.themen.flatMap(spieleVon)).map(x => ({ ...x, wer: w(x.g.von), git: LN.gitName(x.g.github || '') }));
+    const alle = PORTAL.alleFaecher.flatMap(f => f.themen.flatMap(spieleVon)).map(x => ({ ...x, wer: nachKi ? x.g.ki : w(x.g.von), git: nachKi ? '' : LN.gitName(x.g.github || '') })); // Ohne Angabe zur KI gibt es in der Liste nach KI kein wer: Solche Spiele behalten ihren Platz 1, werden aber nicht aufgefuehrt
     // Gleiches GitHub-Konto = gleiche Person, sonst zaehlt der Name
-    const zaehle = l => { const m = new Map(); for (const x of l) { if (!x.wer || x.wer === HAUS) continue; const k = x.git ? '@' + x.git.toLowerCase() : x.wer, e = m.get(k) || { wer: x.wer, git: x.git, n: 0 }; e.n++; m.set(k, e); } return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 5); };
+    const zaehle = l => { const m = new Map(); for (const x of l) { if (!x.wer || !nachKi && x.wer === HAUS) continue; const k = x.git ? '@' + x.git.toLowerCase() : x.wer, e = m.get(k) || { wer: x.wer, git: x.git, n: 0 }; e.n++; m.set(k, e); } return [...m.values()].sort((a, b) => b.n - a.n).slice(0, 5); };
     const benotet = alle.filter(x => x.wert !== null).sort((a, b) => b.wert - a.wert), sieger = benotet.filter((x, i) => benotet.findIndex(y => y.t === x.t) === i);
-    return { viele: zaehle(alle), sieger: zaehle(sieger), beste: benotet.slice(0, 5), benotet: benotet.length };
+    return { viele: zaehle(alle), sieger: zaehle(sieger), beste: benotet.filter(x => x.wer).slice(0, 5), benotet: benotet.length };
   }
   function zeichneRang() {
-    const s = S(), r = rangliste();
+    const s = S(), r = rangliste(), wahl = (t, an) => { const b = knopf(t, '', () => { nachKi = an; zeichneRang(); $('wRangWahl').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); }); b.setAttribute('aria-pressed', nachKi === an); return b; }; $('wRangWahl').replaceChildren(wahl(s.nachWem, false), wahl(s.nachKi, true)); document.querySelector('#wRang>.gross').textContent = nachKi ? s.rangKi : s.rangText;
     const liste = (titel, tipp, zeilen, leer) => { const d = el('div'), o = el('ol'); d.append(el('h3', titel)); if (tipp) d.append(el('small', tipp)); zeilen.forEach(([a, b, c, git]) => { const l = el('li'), x = el('span'), n = el(git ? 'a' : 'b', a); if (git) Object.assign(n, { href: 'https://github.com/' + git, target: '_blank', rel: 'noopener' }); x.append(n); if (c) x.append(el('small', c)); l.append(x, el('em', b)); o.append(l); }); d.append(zeilen.length ? o : el('p', leer, 'leer')); return d; };
     const wenig = r.benotet ? s.rLeer : s.rWenig(MIN_STIMMEN);
-    $('wListen').replaceChildren(liste(s.rViele, '', r.viele.map(x => [x.wer, s.rSpiele(x.n), '', x.git]), s.rLeer), liste(s.rSieger, s.rSiegerT, r.sieger.map(x => [x.wer, s.rMal(x.n), '', x.git]), wenig), liste(s.rBeste, s.rBesteT, r.beste.map(x => [w(x.g.titel), s.rPunkte(x.wert), s.von(w(x.g.von))]), wenig));
+    $('wListen').replaceChildren(liste(s.rViele, '', r.viele.map(x => [x.wer, s.rSpiele(x.n), '', x.git]), s.rLeer), liste(s.rSieger, s.rSiegerT, r.sieger.map(x => [x.wer, s.rMal(x.n), '', x.git]), wenig), liste(s.rBeste, s.rBesteT, r.beste.map(x => [w(x.g.titel), s.rPunkte(x.wert), nachKi ? s.womit(x.g.ki) : s.von(w(x.g.von))]), wenig));
   }
 
   /* ---------- Kriterien und Baukasten ---------- */

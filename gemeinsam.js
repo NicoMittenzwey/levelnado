@@ -40,11 +40,12 @@ window.LN = (() => {
   };
   // Angaben zum Spiel stehen als JSON in der Spieldatei: <script type="application/json" id="levelnado-info">{creator, github?, age, level, model?, prompt?}. Beim Einreichen kommen sie als von, github, stufe, ki und prompt in themen.js.
   LN.MODELL = 'HIER DEIN MODELL EINTRAGEN'; // Platzhalter im Bauauftrag, die KI ersetzt ihn
+  LN.HUMAN = 'Real Human'; // steht statt einer KI in der Bestenliste nach KI, nur wenn der Erbauer es ausdruecklich angibt
   LN.gitName = x => /^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(x) ? x : '';
   LN.info = html => {
     let o = {}; try { o = JSON.parse(new DOMParser().parseFromString(html, 'text/html').getElementById('levelnado-info').textContent) || {}; } catch (e) {}
     const t = (x, n) => typeof x === 'string' && x.trim().length <= n ? x.trim() : '', m = t(o.model, 60);
-    return { creator: t(o.creator, 40), github: LN.gitName(t(o.github, 39)), age: t(o.age, 8), level: t(o.level, 80), model: m === LN.MODELL ? '' : m, prompt: t(o.prompt, 20000) };
+    return { creator: t(o.creator, 40), github: LN.gitName(t(o.github, 39)), age: t(o.age, 8), level: t(o.level, 80), model: m === LN.MODELL ? '' : m.toLowerCase() === LN.HUMAN.toLowerCase() ? LN.HUMAN : m, prompt: t(o.prompt, 20000) };
   };
   LN.infoBlock = o => `<script type="application/json" id="levelnado-info">\n${JSON.stringify(o, null, 2).replace(/</g, '\\u003c')}\n<\/script>`;
   // Der Baustein bringt gezeichnete Standard-Figuren mit, damit ein Spiel auch ohne Portal laeuft (Datei direkt oeffnen)
