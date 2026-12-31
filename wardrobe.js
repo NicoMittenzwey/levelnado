@@ -4,7 +4,7 @@ window.Wardrobe = (() => {
   let isOpen = false, firstVisit = false, shelf = SHOP.shelves[0], sample = null, choice = null, V = null, time = 0, dancing = 0, turnBy = .35, train = null, pets = false, animal = null;
   const S = () => TEXTS[LN.lang];
   // The pet area has its own shelves: first the pets themselves, then their items. mine(id) = data of your own pet
-  const ANIMALS = { id: 'pet', name: { de: 'Pets', en: 'Pets' }, items: PETS.kinds }, shelves = () => pets ? [ANIMALS, ...PETS.shelves] : SHOP.shelves, mine = id => profile.t[id], none = () => !Object.keys(profile.t).length;
+  const ANIMALS = { id: 'pet', name: { de: 'Begleiter', en: 'Companions' }, items: PETS.kinds }, shelves = () => pets ? [ANIMALS, ...PETS.shelves] : SHOP.shelves, mine = id => profile.t[id], none = () => !Object.keys(profile.t).length;
   const animalSample = () => ({ id: animal, ...PETS.start(), ...mine(animal) }), belongs = (r, d) => r === ANIMALS ? !!mine(d.id) : free(r, d), on = d => shelf === ANIMALS ? d.id === animal : sample[pets ? shelf.field : shelf.id] === d.id;
   const construct = p => pets ? World.petBuild.construct(p) : World.build.construct(p);
 
@@ -42,14 +42,21 @@ window.Wardrobe = (() => {
     target.width = target.height = N; target.getContext('2d').drawImage(V.canvas, 0, 0); V.scene.remove(f.g); f.g.traverse(o => o.geometry?.dispose()); V.scene.add(V.fig.g);
   }
 
-  // Panel above the shelves: level, levelling up, taking along, name
+  // The name is there from the start: the species name is filled in and can be changed. Unchanged names are not saved, so that they change with the evolution.
+  let draft = ''; // name for the first pet, until the child has decided on one
+  function petName() {
+    const s = S(), m = mine(animal), own = PETS.name(animal, m?.l || 1), n = el('input'), L = el('label', s.pName), z = el('div', '', 'name'); n.id = L.htmlFor = 'uPetName'; n.maxLength = 12; n.autocomplete = 'off'; n.spellcheck = false; n.enterKeyHint = 'done'; n.value = (m ? m.n : draft) || own;
+    n.onfocus = () => n.select(); n.oninput = () => { const x = n.value.replace(/\s+/g, ' ').trim(), v = x === own ? '' : x; if (m) { m.n = v; saveTo(); const t = $('uItems').querySelector(`[data-id=${animal}] b`); if (t) t.textContent = v || own; } else draft = v; };
+    n.onblur = () => { if (!n.value.trim()) n.value = own; }; n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; z.append(L, n); return z;
+  }
+  // Panel above the shelves: name, level, levelling up, taking along
   function drawPet() {
     const s = S(), k = $('uPet'); k.hidden = !pets || shelf !== ANIMALS; $('uName').hidden = pets || shelf.id !== 'character'; if (!pets) return; const m = mine(animal), kind = PETS.find(animal), l = m?.l || 1; k.className = m ? '' : 'isNew';
-    const title = el('div', '', 'who'); title.append(el('b', PETS.name(animal, l)), el('span', `${w(kind.kind)}${m ? ' - ' + s.pLevel(l) : ''}`)); k.replaceChildren(title); if (!m) { k.append(el('p', none() ? s.pFirst : s.pPrevious)); return; }
+    const title = el('div', '', 'who'); const named = m || none(); if (!named) title.append(el('b', PETS.name(animal, l))); title.append(el('span', `${w(kind.kind)}${m ? ' - ' + s.pLevel(l) : ''}`)); k.replaceChildren(...named ? [petName(), title] : [title]); if (!m) { k.append(el('p', none() ? s.pFirst : s.pPrevious)); return; }
     const b = el('div', '', 'level'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', s.pLevel(l) + ' / ' + PETS.MAX); for (let i = 1; i <= PETS.MAX; i++) b.append(el('i', '', (i <= l ? 'on' : '') + (PETS.STAGES.includes(i) && i > 1 ? ' convert' : ''))); k.append(b);
     const power = Portal.power(), price = PETS.price(l), up = button('', 'up', levelling), convert = PETS.STAGES.find(x => x > l), z = el('div', '', 'action'); up.innerHTML = STAR + '<span></span>'; up.lastChild.textContent = l >= PETS.MAX ? s.pMax : power < price ? s.pMissing(price - power) : s.pUp(l + 1, price); up.disabled = l >= PETS.MAX || power < price;
     const including = button(s.pWith, 'including', () => { const i = profile.m.indexOf(animal); if (i >= 0) profile.m.splice(i, 1); else if (profile.m.length >= PETS.ACTIVE) return LN.notify(s.pFull(PETS.ACTIVE)); else profile.m.push(animal); done(); draw(); }); including.setAttribute('aria-pressed', profile.m.includes(animal)); z.append(up, including); k.append(z);
-    k.append(el('p', s.pPower(power) + (convert ? ' ' + s.pConvert(convert) : ''))); const n = el('input'); n.id = 'uPetName'; n.maxLength = 12; n.autocomplete = 'off'; n.spellcheck = false; n.value = m.n || ''; n.placeholder = PETS.name(animal, l); n.setAttribute('aria-label', s.pName); n.enterKeyHint = 'done'; n.oninput = () => { m.n = n.value.replace(/\s+/g, ' ').trimStart(); saveTo(); }; n.onkeydown = e => { if (e.key === 'Enter') n.blur(); }; const L = el('label', s.pName); L.htmlFor = n.id; const zn = el('div', '', 'name'); zn.append(L, n); k.append(zn);
+    k.append(el('p', s.pPower(power) + (convert ? ' ' + s.pConvert(convert) : '')));
   }
   const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 1.500 3.200 6.900 7.500.9-5.500 5.200 1.400 7.500L12 18.300 5.400 22l1.400-7.500L1.300 9.300l7.500-.9z"/></svg>';
   // Stars stay with the level. Only the power that every star gives once is handed out here.
@@ -60,7 +67,7 @@ window.Wardrobe = (() => {
 
   function draw() {
     if (!isOpen) return; const s = S(); $('uTitle').textContent = pets ? firstVisit ? s.pChoice : s.pets : firstVisit ? s.whoAreYou : s.shop; $('uKind').hidden = firstVisit; [...$('uKind').children].forEach((b, i) => b.setAttribute('aria-pressed', pets === !!i)); $('uPanel').classList.toggle('pets', pets); drawPet(); $('uPoints').textContent = profile.p; $('uPoints').parentNode.hidden = firstVisit; $('uDone').textContent = firstVisit ? s.go : s.done;
-    $('uShelves').hidden = firstVisit; $('uShelves').replaceChildren(...shelves().map(r => { const b = button(w(r.name), '', () => { if (pets && r !== ANIMALS && !mine(animal)) animal = profile.m[0] || Object.keys(profile.t)[0]; shelf = r; sample = pets ? animalSample() : { ...profile.a }; choice = null; turnBy = r.id === 'back' ? 2.5 : .35; dancing = time - (r.id === 'dance' ? 0 : 99); wear(); draw(); }); b.setAttribute('aria-pressed', r === shelf); b.disabled = pets && r !== ANIMALS && none(); return b; }));
+    $('uShelves').hidden = firstVisit; $('uShelves').replaceChildren(...shelves().map(r => { const b = button(w(r.name), '', () => { if (pets && r !== ANIMALS && !mine(animal)) animal = profile.m[0] || Object.keys(profile.t)[0]; shelf = r; sample = pets ? animalSample() : { ...profile.a }; choice = null; turnBy = r.id === 'back' ? 2.5 : .35; dancing = time - (r.id === 'dance' ? 0 : 99); wear(); draw(); $('uContent').scrollTop = 0; }); b.setAttribute('aria-pressed', r === shelf); b.disabled = pets && r !== ANIMALS && none(); return b; }));
     wait = []; $('uTitle').textContent = pets && !firstVisit && shelf !== ANIMALS ? s.pFor(mine(animal).n || PETS.name(animal, mine(animal).l)) : $('uTitle').textContent; $('uItems').replaceChildren(...shelf.items.filter(d => !firstVisit || pets || !d.price).map(d => {
       const b = button('', '', () => take(d)), c = el('canvas'), there = belongs(shelf, d), m = shelf === ANIMALS && mine(d.id); b.dataset.id = d.id; b.setAttribute('aria-pressed', on(d)); b.append(c, el('b', m ? m.n || PETS.name(d.id, m.l) : w(d.name))); if (d.text) b.append(el('small', w(d.text)));
       if (m) b.append(el('span', s.pLevel(m.l), profile.m.includes(d.id) ? 'mine' : 'mine atHome')); else if (!there && !(shelf === ANIMALS && none())) { const p = el('span', String(d.price), 'price'); p.setAttribute('aria-label', s.points(d.price)); b.append(p); } else if (there && d.price) b.append(el('span', s.belongs, 'mine')); if (stage()) wait.push({ target: c, r: shelf, d }); return b;
@@ -79,16 +86,16 @@ window.Wardrobe = (() => {
     sample = shelf.id === 'character' ? SHOP.switchTo(profile.a, d.id) : { ...profile.a, [shelf.id]: d.id }; dancing = shelf.id === 'dance' ? time : time - 99; choice = free(shelf, d) ? null : d; if (!choice) { profile.a = { ...sample }; done(); } else wear();
     [...$('uItems').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === d.id)); $('uPerson').hidden = shelf.id !== 'character' || !SHOP.human(sample.character); if (!$('uPerson').hidden && (shelf.id === 'character')) draw(); buttonBuy();
   }
-  function getDataPet(id) { profile.t[id] = PETS.start(); if (profile.m.length < PETS.ACTIVE) profile.m.push(id); }
+  function getDataPet(id) { profile.t[id] = { ...PETS.start(), ...draft && { n: draft } }; draft = ''; if (profile.m.length < PETS.ACTIVE) profile.m.push(id); }
   function purchase() {
-    const d = choice; if (pets && d && shelf === ANIMALS && none()) { getDataPet(d.id); choice = null; sample = animalSample(); done(); dancing = time; LN.notify(S().bought(w(d.name))); return draw(); }
+    const d = choice; if (pets && d && shelf === ANIMALS && none()) { getDataPet(d.id); choice = null; sample = animalSample(); done(); dancing = time; LN.notify(S().bought(mine(d.id).n || w(d.name))); return draw(); }
     if (!d || profile.p < d.price) return; if (pets) { profile.p -= d.price; if (shelf === ANIMALS) getDataPet(d.id); else { profile.k.push(`${shelf.id}.${d.id}`); mine(animal)[shelf.field] = d.id; } choice = null; sample = animalSample(); done(); dancing = time; LN.notify(S().bought(w(d.name))); return draw(); } profile.p -= d.price; profile.k.push(`${shelf.id}.${d.id}`); profile.a = { ...sample }; choice = null; done(); dancing = time; LN.notify(S().bought(w(d.name))); draw();
   }
   function switchTo(closePets) { pets = closePets; if (pets && !animal) animal = profile.m[0] || Object.keys(profile.t)[0] || PETS.kinds[0].id; shelf = shelves()[0]; sample = pets ? animalSample() : { ...profile.a }; choice = pets && !mine(animal) ? PETS.find(animal) : null; turnBy = .35; dancing = time - (pets ? 0 : 99); wait = []; if (stage()) wear(); $('uContent').scrollTop = 0; draw(); }
   const next = () => { if (location.hash === '#start') dispatchEvent(new Event('hashchange')); else location.hash = 'start'; };
   return {
     draw,
-    open(isNew, closePets) { isOpen = true; firstVisit = isNew; pets = !!closePets; animal = null; $('wardrobe').hidden = false; $('uNameField').value = profile.n || ''; switchTo(pets); dancing = time - (isNew ? 0 : 99); if (stage()) requestAnimationFrame(picture);
+    open(isNew, closePets) { isOpen = true; firstVisit = isNew; pets = !!closePets; animal = null; draft = ''; $('wardrobe').hidden = false; $('uNameField').value = profile.n || ''; switchTo(pets); dancing = time - (isNew ? 0 : 99); if (stage()) requestAnimationFrame(picture);
       $('uBuy').onclick = purchase; $('uNameField').oninput = e => { profile.n = e.target.value.replace(/\s+/g, ' ').trim(); saveTo(); }; $('uNameField').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); }; $('uWith').onclick = () => Transfer.open(firstVisit); [...$('uKind').children].forEach((b, i) => b.onclick = () => { history.replaceState(null, '', i ? '#pets' : '#wardrobe'); switchTo(!!i); });
       // On the first visit: first the character, then the free pet
       $('uDone').onclick = () => { if (!firstVisit) return Portal.home(); if (!pets && none()) return switchTo(true); if (none()) getDataPet(animal); profile.isNew = false; done(); firstVisit = false; next(); }; },
