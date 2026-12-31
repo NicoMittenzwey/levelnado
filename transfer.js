@@ -29,7 +29,8 @@ window.Transfer = (() => {
     dance.wave dance.bouncyBall dance.spinningTop dance.bodywave dance.arcade dance.headstand
     pitem.without pitem.cookie pitem.shield pitem.hourglass pitem.powerStone
     pjewelry.without pjewelry.ribbon pjewelry.partyhat pjewelry.glasses pjewelry.flowers pjewelry.topHat pjewelry.crown
-    pcolor.without pcolor.candy pcolor.ice pcolor.night pcolor.gold`.split(/\s+/);
+    pcolor.without pcolor.candy pcolor.ice pcolor.night pcolor.gold
+    character.girl outfit.dress`.split(/\s+/);
   const PARTS = ['character', 'hat', 'outfit', 'back', 'dance'], ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', VERSION = 2, ANIMALS = 'glimmi blubbo moosel wolli brumsel luno'.split(' '); // version 1 did not know pets yet and can still be read. Characters without I, L, O, U: nothing to mix up
   const SHELVES = [...SHOP.shelves, ...PETS.shelves];
   const missing = [...PORTAL.allSubjects.flatMap(f => f.topics.filter(t => t.champion).map(t => `${f.id}-${t.id}`)).filter(k => !PLACES.includes(k)), ...SHELVES.flatMap(r => r.items.map(d => `${r.id}.${d.id}`)).filter(k => !ITEMS.includes(k)), ...PETS.kinds.map(a => a.id).filter(k => !ANIMALS.includes(k))]; if (missing.length) console.error('transfer.js: number missing for', missing.join(', '));

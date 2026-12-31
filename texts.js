@@ -17,7 +17,7 @@ window.TEXTS = {
     choose: 'Spiel sie alle und sag uns, wie du sie findest.', allRated: 'Danke! Du hast alle Spiele hier bewertet.', bonus: 'Bonus-Spiel', main: 'Hauptspiel', bonusFree: n => n === 1 ? 'Ein Bonus-Spiel ist jetzt offen!' : 'Zwei Bonus-Spiele sind jetzt offen!', howWasIt: n => `Wie war ${n}?`, ratings: ['Langweilig', 'Ganz gut', 'Mega'], unplayed: 'Noch nicht gespielt',
     // Wardrobe
     nameAsk: 'Dein Spitzname', nameTip: 'Freiwillig. Denk dir am besten einen aus, er bleibt auf diesem Gerät.', hello: n => `Hallo ${n}!`, helloWho: 'Hallo! Wie heißt du?',
-    shop: 'Umkleide', whoAreYou: 'Wer bist du?', go: "Los geht's", done: 'Fertig', skin: 'Haut', hair: 'Haare', hairColor: 'Haarfarbe', hairs: { short: 'Kurz', lang: 'Lang', curls: 'Locken', braid: 'Zöpfe' },
+    shop: 'Umkleide', whoAreYou: 'Wer bist du?', go: "Los geht's", done: 'Fertig', skin: 'Haut', hair: 'Haare', hairColor: 'Haarfarbe', hairs: { short: 'Kurz', lang: 'Lang', curls: 'Locken', braid: 'Zöpfe', ponytail: 'Pferdeschwanz', bun: 'Dutt', bob: 'Bob' },
     buying: n => `Holen für ${n} Punkte`, missingAll: n => `Dir fehlen noch ${n} Punkte`, belongs: 'Gehört dir', bought: n => `${n} gehört jetzt dir!`, present: n => `Zum Start bekommst du ${n} Punkte geschenkt.`,
     // Pets
     pets: 'Pets', pMe: 'Ich', pChoice: 'Wähl dein erstes Pet!', pFirst: 'Dein erstes Pet bekommst du geschenkt. Es begleitet dich auf den Inseln und in den Leveln.', pPrevious: 'Anprobieren kostet nichts. Hol es dir, dann kommt es mit in die Level.', pPresent: 'Geschenk', pTake: 'Das nehme ich!', pLevel: n => `Level ${n}`,
@@ -56,7 +56,7 @@ window.TEXTS = {
     anonymous: 'Your rating is counted anonymously, without your name.',
     choose: 'Play them all and tell us how you like them.', allRated: 'Thank you! You have rated every game here.', bonus: 'Bonus game', main: 'Main game', bonusFree: n => n === 1 ? 'A bonus game is now open!' : 'Two bonus games are now open!', howWasIt: n => `How was ${n}?`, ratings: ['Boring', 'Pretty good', 'Awesome'], unplayed: 'Not played yet',
     nameAsk: 'Your nickname', nameTip: 'Optional. Best make one up, it stays on this device.', hello: n => `Hello ${n}!`, helloWho: 'Hello! What is your name?',
-    shop: 'Wardrobe', whoAreYou: 'Who are you?', go: "Let's go", done: 'Done', skin: 'Skin', hair: 'Hair', hairColor: 'Hair colour', hairs: { short: 'Short', lang: 'Long', curls: 'Curls', braid: 'Pigtails' },
+    shop: 'Wardrobe', whoAreYou: 'Who are you?', go: "Let's go", done: 'Done', skin: 'Skin', hair: 'Hair', hairColor: 'Hair colour', hairs: { short: 'Short', lang: 'Long', curls: 'Curls', braid: 'Pigtails', ponytail: 'Ponytail', bun: 'Bun', bob: 'Bob' },
     buying: n => `Get it for ${n} points`, missingAll: n => `You need ${n} more points`, belongs: 'Yours', bought: n => `${n} is now yours!`, present: n => `You start with a gift of ${n} points.`,
     pets: 'Pets', pMe: 'Me', pChoice: 'Choose your first pet!', pFirst: 'Your first pet is a gift. It joins you on the islands and in the levels.', pPrevious: 'Trying it on is free. Get it and it will come along into the levels.', pPresent: 'Gift', pTake: 'I want this one!', pLevel: n => `Level ${n}`,
     pUp: (l, n) => `To level ${l} for ${n} star power`, pMissing: n => n === 1 ? 'You need 1 more star' : `You need ${n} more stars`, pMax: 'Highest level reached', pPower: n => `You have ${n} star power. Every star gives it once, and you keep your stars.`, pConvert: l => `It transforms at level ${l}!`,

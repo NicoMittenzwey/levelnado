@@ -4,11 +4,14 @@ window.SHOP = (() => {
   const d = (id, de, en, price) => ({ id, name: { de, en }, price });
   return {
     start: { character: 'person', skin: 1, hair: 'short', hairColor: 1, hat: 'helmet', outfit: 'jacket', back: 'backpack', dance: 'wave' },
-    skin: ['#ffdcc2', '#f2b98d', '#d3915f', '#a3653c', '#6d412a'], hairColor: ['#1f1a1c', '#5a3521', '#a5602c', '#f0c14e', '#d9482b', '#7a5cff'], hair: ['short', 'lang', 'curls', 'braid'],
+    skin: ['#ffdcc2', '#f2b98d', '#d3915f', '#a3653c', '#6d412a'], hairColor: ['#1f1a1c', '#5a3521', '#a5602c', '#f0c14e', '#d9482b', '#7a5cff'], hair: ['short', 'lang', 'curls', 'braid', 'ponytail', 'bun', 'bob'], // only append, transfer codes store the position
+    human: c => c === 'person' || c === 'girl',
+    // Both people share the hair setting. Whoever still has the standard haircut gets the one of the other person when switching
+    switchTo: (a, c) => ({ ...a, character: c, hair: c === 'girl' && a.hair === 'short' ? 'ponytail' : c === 'person' && a.hair === 'ponytail' ? 'short' : a.hair }),
     shelves: [
-      { id: 'character', name: { de: 'Figuren', en: 'Characters' }, items: [d('person', 'Entdecker', 'Explorer', 0), d('fox', 'Fuchs', 'Fox', 0), d('robot', 'Roboter', 'Robot', 0), d('cat', 'Katze', 'Cat', 200), d('panda', 'Panda', 'Panda', 300), d('alien', 'Alien', 'Alien', 400), d('dino', 'Dino', 'Dino', 500)] },
+      { id: 'character', name: { de: 'Figuren', en: 'Characters' }, items: [d('girl', 'Entdeckerin', 'Explorer girl', 0), d('person', 'Entdecker', 'Explorer boy', 0), d('fox', 'Fuchs', 'Fox', 0), d('robot', 'Roboter', 'Robot', 0), d('cat', 'Katze', 'Cat', 200), d('panda', 'Panda', 'Panda', 300), d('alien', 'Alien', 'Alien', 400), d('dino', 'Dino', 'Dino', 500)] },
       { id: 'hat', name: { de: 'Hüte', en: 'Hats' }, items: [d('without', 'Ohne', 'None', 0), d('helmet', 'Grubenhelm', 'Miner helmet', 0), d('cap', 'Kappe', 'Cap', 40), d('headphones', 'Kopfhörer', 'Headphones', 120), d('propeller', 'Propellermütze', 'Propeller cap', 160), d('pirate', 'Piratenhut', 'Pirate hat', 200), d('wizard', 'Zauberhut', 'Wizard hat', 250), d('crown', 'Krone', 'Crown', 600)] },
-      { id: 'outfit', name: { de: 'Kleidung', en: 'Outfits' }, items: [d('jacket', 'Abenteuerjacke', 'Adventure jacket', 0), d('hood', 'Kapuzenpulli', 'Hoodie', 50), d('jersey', 'Trikot', 'Football kit', 100), d('spacesuit', 'Raumanzug', 'Space suit', 300), d('hero', 'Heldenanzug', 'Hero suit', 350), d('knight', 'Ritterrüstung', 'Knight armour', 400)] },
+      { id: 'outfit', name: { de: 'Kleidung', en: 'Outfits' }, items: [d('jacket', 'Abenteuerjacke', 'Adventure jacket', 0), d('hood', 'Kapuzenpulli', 'Hoodie', 50), d('jersey', 'Trikot', 'Football kit', 100), d('spacesuit', 'Raumanzug', 'Space suit', 300), d('hero', 'Heldenanzug', 'Hero suit', 350), d('knight', 'Ritterrüstung', 'Knight armour', 400), d('dress', 'Kleid', 'Dress', 0)] },
       { id: 'back', name: { de: 'Rücken', en: 'Back' }, items: [d('without', 'Ohne', 'None', 0), d('backpack', 'Rucksack', 'Backpack', 0), d('cape', 'Umhang', 'Cape', 150), d('wing', 'Flügel', 'Wings', 400), d('jetpack', 'Jetpack', 'Jetpack', 500)] },
       { id: 'dance', name: { de: 'Tänze', en: 'Dances' }, items: [d('wave', 'Winken', 'Wave', 0), d('bouncyBall', 'Flummi', 'Bouncy ball', 60), d('spinningTop', 'Kreisel', 'Spinning top', 120), d('bodywave', 'Welle', 'The wave', 200), d('arcade', 'Roboter-Tanz', 'Robot dance', 250), d('headstand', 'Kopfstand', 'Headspin', 400)] },
     ],
@@ -16,6 +19,7 @@ window.SHOP = (() => {
 })();
 
 // h: Builder and basic shapes from world.js
+// The girl is a person with her own face and build
 window.CHARACTER = ({ FE, THREE, Builder, box, cyl, cone, ico, ballAt, TAU }) => {
   const PI = Math.PI, half = (r, s = 14) => new THREE.SphereGeometry(r, s, 6, 0, TAU, 0, PI / 2), ring = (r, d, l = TAU) => new THREE.TorusGeometry(r, d, 6, 16, l), INK = '#1d1a26';
   const star = (r, thick = .14) => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++) { const w = PI / 2 + i / 10 * TAU, q = i % 2 ? r * .48 : r; s[i ? 'lineTo' : 'moveTo'](Math.cos(w) * q, Math.sin(w) * q); } return new THREE.ExtrudeGeometry(s, { depth: thick, bevelEnabled: false }); };
@@ -30,10 +34,17 @@ window.CHARACTER = ({ FE, THREE, Builder, box, cyl, cone, ico, ballAt, TAU }) =>
 
   // Heads, origin at the centre of the head. Colour of the hands, and a tail that hangs at the back of the body
   const HEADS = {
-    person: a => { const skin = SHOP.skin[a.skin], h = SHOP.hairColor[a.hairColor]; return { hand: skin, head(b) {
-      b.add(ballAt(.47, 14, 10), skin).add(ballAt(.07, 6, 5), skin, 0, -.03, .48); for (const s of [-1, 1]) b.add(ballAt(.09, 7, 6), skin, s * .46, -.02, 0); eyes(b, .17, .05); mouth(b);
+    girl: a => HEADS.person(a),
+    person: a => { const girl = a.character === 'girl', skin = SHOP.skin[a.skin], h = SHOP.hairColor[a.hairColor]; return { hand: skin, head(b) {
+      b.add(ballAt(.47, 14, 10), skin).add(ballAt(.07, 6, 5), skin, 0, -.03, .48); for (const s of [-1, 1]) b.add(ballAt(.09, 7, 6), skin, s * .46, -.02, 0); eyes(b, .17, .05, .43, girl ? .084 : .075); mouth(b);
+      if (girl) for (const s of [-1, 1]) { for (let i = 0; i < 3; i++) b.add(cone(.02, .1, 5), INK, s * (.215 + i * .032), .135 - i * .028, .445 - i * .018, .35, 0, -s * (.35 + i * .38)); b.add(ballAt(.07, 8, 6), '#ff9aa0', s * .27, -.1, .365, 0, s * .6, 0, 1, .62, .35); }
       b.add(half(.51), h, 0, .1, -.04, -.42); 
       if (a.hair === 'lang') b.add(ballAt(.44, 12, 8), h, 0, -.24, -.2, 0, 0, 0, 1.12, 1.25, .62); if (a.hair === 'braid') for (const s of [-1, 1]) b.add(ballAt(.12, 7, 6), '#ff4d5e', s * .5, -.02, -.12).add(ballAt(.17, 8, 6), h, s * .6, -.24, -.12, 0, 0, s * .25, .9, 1.7, .9);
+      const tie = '#ff4d5e', covers = !['without', 'headphones', 'crown'].includes(a.hat), bangs = () => { if (covers) return; for (let i = -3; i <= 3; i++) b.add(ballAt(.13, 8, 6), h, i * .115, .3 - Math.abs(i) * .015, .4 - i * i * .022, -.25, i * .16, -i * .1, .85, .95, .5); };
+      if (a.hair === 'ponytail') { if (!covers) b.add(ballAt(.3, 12, 8), h, .16, .33, .27, .3, 0, -.45, 1.15, .42, .75); const y = covers ? -.12 : 0; b.add(ballAt(.13, 8, 6), tie, -.4, .3 + y, -.24).add(ballAt(.2, 10, 8), h, -.55, .24 + y, -.27, 0, 0, -.5, 1, 1, .9).add(ballAt(.19, 10, 8), h, -.66, -.04 + y, -.24, 0, 0, -.12, .95, 1.45, .9).add(cone(.13, .32, 8), h, -.66, -.36 + y, -.22, PI, 0, -.12); } // to the side, so that it can be seen from the front
+      if (a.hair === 'lang' && girl) { bangs(); for (const s of [-1, 1]) b.add(ballAt(.19, 9, 7), h, s * .45, -.2, -.02, 0, 0, s * .1, .75, 2, 1); }
+      if (a.hair === 'bun') { bangs(); const [y, z] = covers ? [-.14, -.56] : [.52, -.34]; b.add(ballAt(.23, 10, 8), h, 0, y, z, 0, 0, 0, 1, .92, 1).add(ring(.16, .045), tie, 0, y * .82, z * .84, covers ? 0 : PI / 2 - .55); }
+      if (a.hair === 'bob') { bangs(); b.add(ballAt(.47, 12, 9), h, 0, -.1, -.13, 0, 0, 0, 1.13, .95, .82); for (const s of [-1, 1]) b.add(ballAt(.17, 9, 7), h, s * .42, -.14, .1, 0, 0, s * .08, .8, 1.7, 1.1); }
       if (a.hair === 'curls') for (let i = 0; i < 16; i++) { const w = i / 16 * TAU, o = i % 2; b.add(ico(.19), h, Math.cos(w) * (o ? .3 : .45), o ? .42 : .18, Math.sin(w) * (o ? .3 : .43) - .08, i, i); if (Math.sin(w) < -.2) b.add(ico(.19), h, Math.cos(w) * .45, -.12, Math.sin(w) * .43, i, i); }
     } }; },
     fox: () => ({ animal: true, hand: '#3a2430', head(b) { b.add(ballAt(.48, 14, 10), '#f07a2a').add(ballAt(.3, 10, 8), '#fff3e2', 0, -.16, .24, 0, 0, 0, 1.25, .8, .8).add(cone(.17, .4, 8), '#fff3e2', 0, -.1, .56, PI / 2).add(ballAt(.075, 7, 6), INK, 0, -.09, .77); eyes(b, .19, .08, .42); ear(b, '#f07a2a', '#3a2430', .3, .5, .2, .5); fur(b, .475, (x, y, z) => z > .55 && Math.abs(x) < .62 && y > -.1 ? null : y < -.2 && z > .1 ? '#fff3e2' : '#f07a2a'); },
@@ -65,6 +76,8 @@ window.CHARACTER = ({ FE, THREE, Builder, box, cyl, cone, ico, ballAt, TAU }) =>
     hero: { top: '#2b57e0', leg: '#2b57e0', shoe: '#e8304f', accent: '#ffd02e', extra(b) { b.add(cyl(.505, .515, .13, 12), '#ffd02e', 0, .76, 0).add(star(.25, .06), '#ffd02e', 0, 1.24, .42, -.08).add(ring(.36, .07), '#e8304f', 0, 1.62, 0, PI / 2); } },
     knight: { top: '#aab6c4', leg: '#8996a6', shoe: '#5d6a7a', accent: '#ffc21f', extra(b) { b.add(cyl(.51, .52, .12, 10), '#7a4a2b', 0, .77, 0).add(box(.17, .15, .08), '#ffc21f', 0, .77, .5).add(box(.1, .6, .06), '#d92f45', 0, 1.22, .45, .08).add(box(.4, .1, .06), '#d92f45', 0, 1.3, .45, .08).add(ring(.38, .1), '#8996a6', 0, 1.62, 0, PI / 2); for (const s of [-1, 1]) b.add(ballAt(.24, 8, 6), '#cdd6e0', s * .5, 1.52, 0, 0, 0, 0, 1, .75, 1); } },
   };
+  Object.assign(CLOTHES, { dress: { top: '#8a5cf0', leg: '#3b2f63', shoe: '#ff7a9c', accent: '#ffd02e', extra(b) { b.add(cyl(.475, .485, .12, 12), '#ffd02e', 0, .98, 0).add(ring(.33, .075), '#fff', 0, 1.62, 0, PI / 2).add(star(.17, .05), '#ffd02e', 0, 1.28, .42, -.08); },
+    skirt(b) { b.add(cyl(.45, .7, .55, 16), '#8a5cf0', 0, .73, 0).add(cyl(.7, .715, .07, 16), '#ffd02e', 0, .47, 0); for (let i = 0; i < 12; i++) { const w = (i + .5) / 12 * TAU; b.add(ballAt(.045, 7, 5), '#fff', Math.cos(w) * (i % 2 ? .57 : .64), i % 2 ? .8 : .62, Math.sin(w) * (i % 2 ? .57 : .64)); } } } });
   // Moving parts, called with (time, currently running)
   const BACK = {
     without() {},
@@ -95,7 +108,7 @@ window.CHARACTER = ({ FE, THREE, Builder, box, cyl, cone, ico, ballAt, TAU }) =>
     a = { ...SHOP.start, ...a }; const g = new THREE.Group(), torso = new THREE.Group(), inner = new THREE.Group(), K = CLOTHES[a.outfit] || CLOTHES.jacket, F = (HEADS[a.character] || HEADS.person)(a), moving = [], turnBy = [];
     if (FE.stage > 1) return GE.construct(a, K, F, HATS, BACK, DANCES);
     const M = 1.25; inner.position.y = -M; torso.add(inner); g.add(torso); // rotates around the centre of the body
-    const b = Builder(), l = Builder(); b.add(cyl(.4, .5, .95, 12), K.top, 0, 1.15, 0); K.extra(b); F.tail?.(b); (BACK[a.back] || BACK.without)(b, l, moving, inner); inner.add(b.net());
+    const b = Builder(), l = Builder(); b.add(cyl(.4, .5, .95, 12), K.top, 0, 1.15, 0); K.extra(b); F.tail?.(b); (BACK[a.back] || BACK.without)(b, l, moving, inner); inner.add(b.net()); if (K.skirt) { const r = Builder(); K.skirt(r); const n = r.net(); inner.add(n); moving.push((t, run) => { n.scale.set(run ? 1.06 : 1, 1, run ? 1.32 : 1); n.rotation.z = Math.sin(t * (run ? 15 : 2.4)) * (run ? .04 : .012); }); }
     const head = new THREE.Group(), kb = Builder(), kl = Builder(); head.position.y = 2.02; F.head(kb, kl); (HATS[a.hat] || HATS.without)(kb, kl, turnBy); head.add(kb.net(), kl.net(true)); turnBy.forEach(([n]) => head.add(n)); head.traverse(o => o.receiveShadow = false); inner.add(head); // otherwise the face disappears in the shadow of the brim
     const legs = [-1, 1].map(s => { const n = Builder().add(cyl(.17, .18, .65, 8), K.leg, 0, -.32, 0).add(box(.3, .18, .46), K.shoe, 0, -.62, .07).net(); n.position.set(s * .21, .72, 0); inner.add(n); return n; });
     const arms = [-1, 1].map(s => { const n = Builder().add(cyl(.13, .13, .66, 8), K.top, 0, -.28, 0).add(cyl(.145, .145, .1, 8), K.accent, 0, -.56, 0).add(ballAt(.15, 8, 6), F.hand, 0, -.68, 0).add(ballAt(FE.stage ? .06 : .001, 8, 6), F.hand, -s * .03, -.65, .13, 0, 0, 0, 1, 1.4, 1).net(); n.position.set(s * .52, 1.52, 0); inner.add(n); return n; });

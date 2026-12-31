@@ -29,7 +29,7 @@ window.Wardrobe = (() => {
   let wait = [];
   function paintPicture() {
     if (pets) return paintPet();
-    const { target, r, d } = wait.shift(); if (!target.isConnected) return; const a = { ...SHOP.start, back: 'without', hat: 'without', skin: sample.skin, hair: sample.hair, hairColor: sample.hairColor, ...(r.id !== 'character' && { character: sample.character }), [r.id]: d.id }, f = World.build.construct(a), N = 180;
+    const { target, r, d } = wait.shift(); if (!target.isConnected) return; const a = { ...SHOP.start, back: 'without', hat: 'without', skin: sample.skin, hair: sample.hair, hairColor: sample.hairColor, ...(r.id !== 'character' && { character: sample.character }), [r.id]: d.id }, f = World.build.construct(r.id === 'character' ? SHOP.switchTo(a, d.id) : a), N = 180;
     V.scene.remove(V.fig.g); V.scene.add(f.g); V.pedestal.visible = false; f.g.rotation.y = r.id === 'back' ? 2.5 : .4; f.tick(r.id === 'dance' ? { wave: .5, bouncyBall: .07, spinningTop: .07, bodywave: .3, arcade: .4, headstand: .1 }[d.id] : 0, false, r.id === 'dance' && d.id);
     V.r.setPixelRatio(1); V.r.setSize(N, N, false); V.camera.aspect = 1; V.camera.updateProjectionMatrix(); const head = r.id === 'hat' || r.id === 'character'; V.camera.position.set(0, head ? 2.5 : 1.6, head ? 4.6 : 6); V.camera.lookAt(0, head ? 2.2 : 1.35, 0); V.r.render(V.scene, V.camera);
     target.width = target.height = N; target.getContext('2d').drawImage(V.canvas, 0, 0); V.scene.remove(f.g); f.g.traverse(o => o.geometry?.dispose()); V.scene.add(V.fig.g);
@@ -65,7 +65,7 @@ window.Wardrobe = (() => {
       const b = button('', '', () => take(d)), c = el('canvas'), there = belongs(shelf, d), m = shelf === ANIMALS && mine(d.id); b.dataset.id = d.id; b.setAttribute('aria-pressed', on(d)); b.append(c, el('b', m ? m.n || PETS.name(d.id, m.l) : w(d.name))); if (d.text) b.append(el('small', w(d.text)));
       if (m) b.append(el('span', s.pLevel(m.l), profile.m.includes(d.id) ? 'mine' : 'mine atHome')); else if (!there && shelf === ANIMALS && none()) b.append(el('span', s.pPresent, 'mine')); else if (!there) { const p = el('span', String(d.price), 'price'); p.setAttribute('aria-label', s.points(d.price)); b.append(p); } else if (d.price) b.append(el('span', s.belongs, 'mine')); if (stage()) wait.push({ target: c, r: shelf, d }); return b;
     }));
-    const m = $('uPerson'); m.hidden = pets || shelf.id !== 'character' || sample.character !== 'person';
+    const m = $('uPerson'); m.hidden = pets || shelf.id !== 'character' || !SHOP.human(sample.character);
     if (!m.hidden) m.replaceChildren(...['skin', 'hair', 'hairColor'].map(k => { const z = el('div', '', 'row'); z.append(el('span', s[k])); SHOP[k].forEach((v, i) => { const value = k === 'hair' ? v : i, b = button(k === 'hair' ? s.hairs[v] : '', k === 'hair' ? 'word' : 'color', () => { sample[k] = profile.a[k] = value; done(); draw(); }); if (k !== 'hair') { b.style.background = v; b.setAttribute('aria-label', `${s[k]} ${i + 1}`); } b.setAttribute('aria-pressed', sample[k] === value); z.append(b); }); return z; }));
     buttonBuy();
   }
@@ -76,8 +76,8 @@ window.Wardrobe = (() => {
       if (shelf === ANIMALS) { animal = d.id; sample = animalSample(); choice = mine(animal) ? null : d; } else { sample = { ...animalSample(), [shelf.field]: d.id }; choice = free(shelf, d) ? null : d; if (!choice) { mine(animal)[shelf.field] = d.id; saveTo(); World.pets?.(Portal.team()); } }
       dancing = time; wear(); [...$('uItems').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === d.id)); drawPet(); return buttonBuy();
     }
-    sample = { ...profile.a, [shelf.id]: d.id }; dancing = shelf.id === 'dance' ? time : time - 99; choice = free(shelf, d) ? null : d; if (!choice) { profile.a = { ...sample }; done(); } else wear();
-    [...$('uItems').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === d.id)); $('uPerson').hidden = shelf.id !== 'character' || sample.character !== 'person'; if (!$('uPerson').hidden && !$('uPerson').children.length) draw(); buttonBuy();
+    sample = shelf.id === 'character' ? SHOP.switchTo(profile.a, d.id) : { ...profile.a, [shelf.id]: d.id }; dancing = shelf.id === 'dance' ? time : time - 99; choice = free(shelf, d) ? null : d; if (!choice) { profile.a = { ...sample }; done(); } else wear();
+    [...$('uItems').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.id === d.id)); $('uPerson').hidden = shelf.id !== 'character' || !SHOP.human(sample.character); if (!$('uPerson').hidden && (shelf.id === 'character')) draw(); buttonBuy();
   }
   function getDataPet(id) { profile.t[id] = PETS.start(); if (profile.m.length < PETS.ACTIVE) profile.m.push(id); }
   function purchase() {
