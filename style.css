@@ -125,7 +125,8 @@ select.ok option{background:#fff;color:#10202e}
 
 /* Wardrobe */
 #wardrobe{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);background:radial-gradient(circle at 25% 45%,#37d0c8,#0f7f9e 45%,#0a4a73)}
-#stage{width:100%;height:100%;touch-action:none;cursor:grab;min-height:0}
+/* The box holds the size: Safari ignores the grid row for a canvas with height:100% and lets it cover the form */
+#stageBox{position:relative;min-width:0;min-height:0;overflow:hidden}#stage{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #uPanel{background:#fff;color:var(--ink);color-scheme:light;display:flex;flex-direction:column;gap:14px;padding:26px clamp(18px,3vw,40px) 22px;min-height:0;border-radius:32px 0 0 32px}
 #uHead{display:flex;align-items:center;justify-content:space-between;gap:14px}#uTitle{font-size:clamp(30px,4vw,46px)}
 .balance{display:flex;align-items:center;gap:8px;background:#fff1c4;padding:8px 16px 8px 10px;border-radius:99px}
@@ -152,6 +153,7 @@ select.ok option{background:#fff;color:#10202e}
 
 @media(max-height:480px) and (min-width:560px){#wardrobe{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1.9fr)}#uPanel{border-radius:24px 0 0 24px;padding:14px 16px 10px;gap:10px;overflow-y:auto}#uContent{flex:none;overflow:visible}#uTitle{font-size:26px}}
 
+@media(max-height:480px) and (max-width:559px){#uPanel{overflow-y:auto}#uContent{flex:none;overflow:visible}}
 @media(max-width:760px){#head #rulesOpen{padding:0}}
 #uFoot .thick{flex:none}#up:not([hidden])+#age{visibility:hidden}
 #building{background:color-mix(in srgb,var(--deep) 82%,transparent);padding:10px 16px;border-radius:var(--round);text-decoration:none}#building:hover{background:var(--deep)}
