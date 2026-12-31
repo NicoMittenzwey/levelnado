@@ -18,7 +18,7 @@ Object.assign(TEXTS.de, {
   good: [
     ['Es sieht episch aus', 'Man landet in einer eigenen Welt, in der sich etwas bewegt. Schon das erste Bild macht Lust aufs Spielen.'],
     ['Es fühlt sich gut an', 'Jeder Klick wirkt sofort, mit Bewegung und Ton. Eine Runde dauert ein bis drei Minuten und wird langsam schwerer. Danach will man gleich noch eine.'],
-    ['Es zeigt kurz, wie es geht', 'Die Einführung ist zum Mitmachen, dauert höchstens 30 Sekunden und lässt sich überspringen. Beim nächsten Mal geht es direkt los.'],
+    ['Es zeigt kurz, wie es geht', 'Die Einführung ist kurz und zum Mitmachen. Weiter geht es erst, wenn das Kind tippt, und sie lässt sich überspringen. Beim nächsten Mal geht es direkt los.'],
     ['Es hilft bei Fehlern', 'Das Spiel hält an, auch die Uhr. Es zeigt am Bild, was passiert ist, warum das falsch war und wie man es löst. Weiter geht es erst, wenn man selbst drückt. Danach kommt eine ähnliche Aufgabe.'],
     ['Man gewinnt durch Verstehen', 'Das Thema steckt im Spiel selbst. Wer es verstanden hat, wird besser. Fragen mit vier Antworten zum Anklicken sind kein Spiel.'],
     ['Alle können mitspielen', 'Es läuft am Handy und am Computer und kann mindestens Englisch. Nichts Brutales, keine Werbung, keine Fragen nach Namen oder Daten.'],
@@ -82,7 +82,8 @@ Ein gutes Spiel erfüllt alle sechs Punkte:
 - Kein grelles Blitzen. Bei prefers-reduced-motion weniger Bewegung.
 
 3. Es hat eine kleine Einführung
-- Höchstens drei Schritte und 30 Sekunden, direkt am echten Spielbild. Das Kind macht jeden Schritt selbst, statt lange Texte zu lesen.
+- Höchstens drei kurze Schritte, direkt am echten Spielbild. Das Kind macht jeden Schritt selbst, statt lange Texte zu lesen.
+- Das Kind bestimmt das Tempo: Kein Text verschwindet von allein, weiter geht es erst nach dem Tippen. Vorgeführte Bewegungen sind langsam und lassen sich anhalten. Uhr und Gegner stehen beim Lesen still.
 - Der Knopf "Überspringen" ist von Anfang an sichtbar.
 - Danach merkt sich das Spiel mit Levelnado.save, dass die Einführung gesehen wurde. Beim nächsten Mal startet es direkt. Über einen kleinen Knopf kann man die Einführung jederzeit wieder ansehen.
 
@@ -150,7 +151,7 @@ Object.assign(TEXTS.en, {
   good: [
     ['It looks epic', 'You land in a world of its own where things move. The very first picture makes you want to play.'],
     ['It feels great', 'Every click does something at once, with movement and sound. A round takes one to three minutes and slowly gets harder. Then you want another one straight away.'],
-    ['It quickly shows how it works', 'The introduction is hands-on, takes 30 seconds at most and can be skipped. Next time the game starts right away.'],
+    ['It quickly shows how it works', 'The introduction is short and hands-on. It only moves on when the child taps, and it can be skipped. Next time the game starts right away.'],
     ['It helps with mistakes', 'The game pauses, and so does the clock. It shows in the picture what happened, why it was wrong and how to solve it. It only goes on when you press the button. Then a similar task follows.'],
     ['You win by understanding', 'The topic is part of the game itself. If you understand it, you play better. Questions with four answers to click are not a game.'],
     ['Everyone can play', 'It runs on phones and computers and speaks at least English. Nothing violent, no ads, no questions about names or data.'],
@@ -214,7 +215,8 @@ A good game meets all six points:
 - No harsh flashing. Less movement with prefers-reduced-motion.
 
 3. It has a small introduction
-- At most three steps and 30 seconds, right on the real game picture. The child does each step instead of reading long texts.
+- At most three short steps, right on the real game picture. The child does each step instead of reading long texts.
+- The child sets the pace: no text disappears by itself, it only moves on after a tap. Movements that are shown are slow and can be paused. Clock and opponents stand still while the child reads.
 - The "Skip" button is visible from the start.
 - Afterwards the game uses Levelnado.save to remember that the introduction was seen. Next time it starts right away. A small button brings the introduction back at any time.
 

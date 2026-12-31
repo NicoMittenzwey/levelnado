@@ -131,7 +131,7 @@ const bubble = (x, y, r, f = '#e4f9ffcc') => `<circle cx="${x}" cy="${y}" r="${r
 const smallPanel = (x, y, b, h, f = '#fffdf6', on) => `<rect x="${x - b / 2}" y="${y - h / 2 + 5}" width="${b}" height="${h}" rx="${Math.min(b, h) * .22}" fill="#0003"/><rect x="${x - b / 2}" y="${y - h / 2}" width="${b}" height="${h}" rx="${Math.min(b, h) * .22}" fill="${f}" stroke="${on ? '#ffd02e' : '#0002'}" stroke-width="${on ? 7 : 2}"/>`;
 function sparks(x, y, n = 18) { if (REDUCED) return; for (let i = 0; i < n; i++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), w = Math.random() * TAU, r = 40 + Math.random() * 90; for (const [k, v] of Object.entries({ cx: x, cy: y, r: 3 + Math.random() * 7, fill: off([...COLORS, '#fff']), class: 'holding' })) c.setAttribute(k, v); $('picture').append(c); c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(w) * r}px,${Math.sin(w) * r}px)`, opacity: 0 }], { duration: 700 + rnd(500), easing: 'ease-out', fill: 'forwards' }).onfinish = () => c.remove(); } }
 // Short film: input pauses, f(0..1) draws, then the end function runs
-function film(ms, f, end) { G.phase = 'film'; const no = round; let t = 0, v = 0; const s = j => { if (no !== round) return; t = Math.min(1, t + (v ? Math.min(60, j - v) : 0) * G.tempo / ms); v = j; f(t); if (t < 1) return requestAnimationFrame(s); G.phase = 'game'; end(); }; requestAnimationFrame(s); }
+function film(ms, f, end) { G.phase = 'film'; const no = round; let t = 0, v = 0; const s = j => { if (no !== round) return; t = Math.min(1, t + (v ? Math.min(60, j - v) : 0) * G.tempo / (demo ? 1.6 : 1) / ms); v = j; f(t); if (t < 1) return requestAnimationFrame(s); G.phase = 'game'; end(); }; requestAnimationFrame(s); }
 
 /* Flow */
 const stage = () => STARS.filter(s => G.points >= s).length, store = () => Levelnado.save({ muted, intro: seen });
@@ -152,29 +152,32 @@ function title() { const e = G.phase === 'end'; $('motif').innerHTML = mini(GAME
 function go() { G.points = 0; $('screen').hidden = true; head(); isNew(); }
 function setLanguage(l) { G.lang = l === 'de' ? 'de' : 'en'; document.documentElement.lang = G.lang; document.title = N(GAME.title); $('sound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9Z" fill="#fff"/><path d="${muted ? 'M17 9l5 6M22 9l-5 6' : 'M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11'}"/></svg>`; $('sound').setAttribute('aria-label', muted ? L('Ton einschalten', 'Turn sound on') : L('Ton ausschalten', 'Turn sound off')); $('olli').setAttribute('aria-label', L('Aufgabe nochmal hören', 'Hear the task again')); $('out').setAttribute('aria-label', L('Spiel verlassen', 'Leave the game')); $('next').innerHTML = GO; $('next').setAttribute('aria-label', L('Nochmal versuchen', 'Try again')); head(); title(); }
 
-/* Introduction: a finger plays a real round, can be skipped. help(): only points out the same path, after mistakes and after 9 seconds of rest */
+/* Introduction: Olli speaks first, then a finger slowly plays a real round and lets every spoken word finish. Can be skipped. help(): only points out the same path, after mistakes and after 9 seconds of rest */
 function introduction() { demo = ++demoNo; Levelnado.intro('start'); G.points = 0; $('screen').hidden = true; $('panel').hidden = true; head(); isNew(); demoButton([[BEFORE, 'small', L('Überspringen', 'Skip'), () => demoOff('skipped')]]); demonstrate(demo).catch(() => {}).then(() => { if (!demo || demo !== demoNo) return; read(L('Jetzt du!', 'Your turn!')); demoButton([[AGAIN, 'small', L('Nochmal zeigen', 'Show me again'), introduction], [GO, 'big', L('Jetzt du!', 'Your turn!'), () => demoOff('done')]]); }); }
 function demoButton(l) { $('demo').hidden = false; $('demo').replaceChildren(...l.map(([h, k, n, f]) => { const b = document.createElement('button'); b.className = k; b.innerHTML = h; b.setAttribute('aria-label', n); b.onclick = f; return b; })); }
 function demoOff(how) { demo = 0; demoNo++; $('finger').hidden = true; $('demo').hidden = true; seen = true; Levelnado.intro(how); store(); go(); }
 const F = $('finger'), screenXY = q => { const o = new DOMPoint(...q).matrixTransform($('picture').getScreenCTM()); return [o.x, o.y]; }; let fp = [0, 0];
-async function goTo(q, ms, there, train) { const a = fp, n = Math.max(1, Math.round(ms / 24)); for (let i = 1; i <= n && there(); i++) { const s = i / n, k = s * s * (3 - 2 * s); fp = [a[0] + (q[0] - a[0]) * k, a[1] + (q[1] - a[1]) * k]; F.style.translate = `${fp[0]}px ${fp[1]}px`; train?.(fp); await sleep(24); } }
+async function goTo(q, ms, there, train) { const a = fp, n = Math.max(1, Math.round(ms * 1.7 / 24)); // slow enough for small children
+  for (let i = 1; i <= n && there(); i++) { const s = i / n, k = s * s * (3 - 2 * s); fp = [a[0] + (q[0] - a[0]) * k, a[1] + (q[1] - a[1]) * k]; F.style.translate = `${fp[0]}px ${fp[1]}px`; train?.(fp); await sleep(24); } }
+// Waits until reading aloud is over (at most ms)
+async function quiet(on, ms) { for (let t = 0; t < ms && on(); t += 100) { try { if (muted || !speechSynthesis.speaking) return; } catch (e) { return; } await sleep(100); } }
 async function demonstrate(no) {
   const on = () => demo === no, there = () => on() && G.phase === 'game', send = (z, kind, q) => z.dispatchEvent(new (kind === 'click' ? MouseEvent : PointerEvent)(kind, { bubbles: true, cancelable: true, clientX: q[0], clientY: q[1], pointerId: 1, isPrimary: true })), below = q => document.elementFromPoint(...q) || $('picture');
-  const press = async (z, q) => { F.classList.add('tapping'); send(z, 'pointerdown', q); await sleep(130); if (!on()) return; send(z, 'pointerup', q); if (z.isConnected) send(z, 'click', q); await sleep(150); F.classList.remove('tapping'); };
-  fp = [innerWidth / 2, innerHeight * .8]; F.classList.remove('tapping'); F.style.translate = `${fp[0]}px ${fp[1]}px`; F.hidden = false; await sleep(1200);
-  const until = Date.now() + (GAME.demo || 16) * 1000 / G.tempo;
+  const press = async (z, q) => { F.classList.add('tapping'); send(z, 'pointerdown', q); await sleep(220); if (!on()) return; send(z, 'pointerup', q); if (z.isConnected) send(z, 'click', q); await sleep(150); F.classList.remove('tapping'); };
+  fp = [innerWidth / 2, innerHeight * .8]; F.classList.remove('tapping'); F.style.translate = `${fp[0]}px ${fp[1]}px`; F.hidden = false; await sleep(2200); await quiet(on, 9000);
+  const until = Date.now() + (GAME.demo || 16) * 2500 / G.tempo;
   while (on() && (Date.now() < until || G.phase === 'film') && ['game', 'film'].includes(G.phase)) {
     if (G.phase === 'film') { await sleep(50); continue; }
     for (const a of [A.solve?.(true)].flat()) {
       if (!there() || !a) { await sleep(30); break; }
-      if (a.k) { const z = document.querySelector(a.k), b = z?.getBoundingClientRect(); if (!z) break; const q = [b.x + b.width / 2, b.y + b.height / 2]; await goTo(q, 500, there); if (there()) await press(z, q); }
+      if (a.k) { const z = document.querySelector(a.k), b = z?.getBoundingClientRect(); if (!z) break; const q = [b.x + b.width / 2, b.y + b.height / 2]; await goTo(q, 500, there); await sleep(250); if (there()) await press(z, q); }
       else if (a.goTo) await goTo(screenXY(a.goTo), 700, there, q => send($('picture'), 'pointermove', q));
       else if (a.drag) { await goTo(screenXY(a.drag[0]), 550, there); if (!there()) break; const s = below(fp), z = q => send(s.isConnected ? s : $('picture'), 'pointermove', q); F.classList.add('tapping'); send(s, 'pointerdown', fp); for (const q of a.drag.slice(1)) await goTo(screenXY(q), a.fast || 800, there, z); if (!on()) break; send(s.isConnected ? s : $('picture'), 'pointerup', fp); F.classList.remove('tapping'); }
       else if (a.xy) { const q = screenXY(a.xy); if (!a.instantly || Math.hypot(q[0] - fp[0], q[1] - fp[1]) > 5) await goTo(q, a.instantly ? 60 : 500, there); if (there()) await press(below(q), q); }
-      await sleep(a.wait ?? 380);
+      if (a.instantly) await sleep(a.wait); else { await sleep(a.wait ? a.wait * 1.7 : 800); await quiet(on, 5000); }
     }
   }
-  F.hidden = true; await sleep(900);
+  await sleep(900); await quiet(on, 5000); F.hidden = true; await sleep(700);
 }
 async function help() {
   if (G.phase !== 'game' || demo || R.withoutHelp) return; const no = ++showNo, r = round, there = () => no === showNo && r === round && G.phase === 'game' && !demo; let a = [A.solve?.(true)].flat(); a = a.find(x => x?.drag) || a.find(x => x?.xy) || a[0]; if (!a) return;
@@ -332,7 +335,7 @@ const KIND = {
     const px = W * .26, gr = H * .74, v = R.tempo; let x = W + 60, n = 0, air = -1, d = off(R.items), v0 = 0; const h = () => air < 0 ? 0 : Math.sin(Math.min(1, air / 1.3) * Math.PI) * H * .4, nrr = round;
     show(`<rect id="fl" x="-60" y="-40" width="${W + 120}" height="${H + 60}" fill="transparent"/>` + stretch(0, R.number - 1).map(i => `<circle class="mussel" cx="${W / 2 + (i - (R.number - 1) / 2) * 40}" cy="18" r="13" fill="#0004" stroke="#fff" stroke-width="3"/>`).join('') + `<path d="M-200 ${gr}q40-14 80 0t80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0 80 0V${H + 40}H-200Z" fill="#1f86c9" opacity=".8" class="holding"/><g id="hi" class="holding"></g><g id="de" class="holding">${D(0, 0, R.character, 104)}</g>`);
     const hi = () => $('hi').innerHTML = D(0, 0, d, 78), jump = () => { if (G.phase === 'game' && air < 0) { air = 0; beep(420, .16, 'sine'); beep(640, .2, 'sine', .1); } }; hi(); const b = $('picture'); b.onpointerdown = jump; document.onkeydown = e => { if ((e.key === ' ' || e.key === 'ArrowUp') && nrr === round && !demo) { e.preventDefault(); reacts(); jump(); } };
-    const run = j => { if (nrr !== round || !$('de')) return; const dt = Math.min(.05, (j - v0) / 1000 || 0) * Math.min(2.5, G.tempo); v0 = j; if (G.phase === 'game') { x -= v * dt; if (air >= 0 && (air += dt) > 1.3) { air = -1; beep(180, .2, 'sine'); } calm = Math.min(calm, 2);
+    const run = j => { if (nrr !== round || !$('de')) return; const dt = Math.min(.05, (j - v0) / 1000 || 0) * Math.min(2.5, G.tempo) * (demo ? .7 : 1); v0 = j; if (G.phase === 'game') { x -= v * dt; if (air >= 0 && (air += dt) > 1.3) { air = -1; beep(180, .2, 'sine'); } calm = Math.min(calm, 2);
         if (Math.abs(x - px) < 34 && h() < 52) { const a = d; x = W + 90; air = -1; miss({ a: { svg: D(-16, 10, R.character, 60) + D(24, 14, a, 50) }, c: { svg: `<path d="M-40 26Q0-60 40 26" fill="none" stroke="#2f9be8" stroke-width="5" stroke-dasharray="8 7"/>` + D(0, -22, R.character, 50) + D(0, 28, a, 42) }, t: [L('Platsch, angestoßen!', 'Splash, a bump!'), L(`Da war ${N(a.n)} im Weg.`, `There was ${N(a.n)} in the way.`), L('Tippe, kurz bevor er da ist. Dann springt der Delfin darüber.', 'Tap just before it arrives. Then the dolphin jumps over it.')] }); }
         else if (x < px - 60 && x > -900) { $('picture').querySelectorAll('.mussel')[n]?.setAttribute('fill', '#ffd02e'); n++; pop(500 + n * 80); x = W + 60 + rnd(80); d = off(R.items); hi(); if (n === R.number) return done(px, gr - 60); } }
       $('hi').setAttribute('transform', `translate(${x} ${gr - 14})`); $('de').setAttribute('transform', `translate(${px} ${gr - 16 - h()}) rotate(${air < 0 ? Math.sin(j / 400) * 4 : Math.cos(Math.min(1, air / 1.3) * Math.PI) * 28})`); requestAnimationFrame(run); };

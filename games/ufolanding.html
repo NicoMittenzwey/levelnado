@@ -61,13 +61,13 @@ const TEXTS = {
   en: { title: 'UFO Landing', help: 'The fence runs from 0 to 1. Tap or press space when the UFO hovers exactly above the fraction you need.', start: 'Lift off!', landOn: 'Land at', points: 'Landings', lives: n => n === 1 ? '1 UFO' : `${n} UFOs`, good: ['Spot on!', 'Touchdown!', 'Great flying!'], end: n => n === 1 ? '1 landing' : n + ' landings', yourBest: n => `Your best: ${n}`, again: 'Again!' },
 };
 Object.assign(TEXTS.de, {
-  rWhy: 'Warum?', rHow: 'So geht es:', rNext: 'Weiter', rEnd: 'Zum Ergebnis', rBefore: 'Schau kurz zu', rSkip: 'Überspringen', rYou: 'Jetzt du!', rRepeat: 'Nochmal zeigen', rLearn: 'Einführung ansehen',
+  rWhy: 'Warum?', rHow: 'So geht es:', rNext: 'Weiter', rEnd: 'Zum Ergebnis', rBefore: 'Schau kurz zu', rSkip: 'Überspringen', rYou: 'Jetzt du!', rShow: 'Zeig es mir', rPause: 'Anhalten', rRepeat: 'Nochmal zeigen', rLearn: 'Einführung ansehen',
   intro: 'Teil den Zaun in Gedanken in gleiche Stücke: unten steht, in wie viele. Oben steht, wie viele Stücke du von links zählst. Tipp, wenn das Ufo genau dort ist.',
   what: (a, b, left) => `Das Ufo ist zu weit ${left ? 'links' : 'rechts'} gelandet. ${a}/${b} ist beim roten Punkt.`, parts: (a, b) => `Der ganze Zaun ist 1. Teil ihn in ${b} gleiche Stücke, dann ist ${a}/${b} das Ende vom ${a}. Stück, von links gezählt.`,
   half: 'Das ist genau die Hälfte, also die Mitte vom Zaun.', center: (a, b, g) => `Such zuerst die Mitte, das ist 1/2. ${a}/${b} ist ${g ? 'mehr' : 'weniger'} als die Hälfte, denn ${a} ist ${g ? 'mehr' : 'weniger'} als die Hälfte von ${b}. Also liegt es ${g ? 'rechts' : 'links'} von der Mitte.`,
 });
 Object.assign(TEXTS.en, {
-  rWhy: 'Why?', rHow: 'How to do it:', rNext: 'Continue', rEnd: 'See your result', rBefore: 'Watch this first', rSkip: 'Skip', rYou: 'Your turn!', rRepeat: 'Show me again', rLearn: 'Watch the introduction',
+  rWhy: 'Why?', rHow: 'How to do it:', rNext: 'Continue', rEnd: 'See your result', rBefore: 'Watch this first', rSkip: 'Skip', rYou: 'Your turn!', rShow: 'Show me', rPause: 'Pause', rRepeat: 'Show me again', rLearn: 'Watch the introduction',
   intro: 'Split the fence into equal pieces in your head: the bottom number says how many. The top number says how many pieces to count from the left. Tap when the UFO is right there.',
   what: (a, b, left) => `The UFO landed too far ${left ? 'left' : 'right'}. ${a}/${b} is at the red dot.`, parts: (a, b) => `The whole fence is 1. Split it into ${b} equal pieces, and ${a}/${b} is the end of piece number ${a}, counted from the left.`,
   half: 'That is exactly one half, so the middle of the fence.', center: (a, b, g) => `Find the middle first, that is 1/2. ${a}/${b} is ${g ? 'more' : 'less'} than half, because ${a} is ${g ? 'more' : 'less'} than half of ${b}. So it is ${g ? 'right' : 'left'} of the middle.`,
@@ -87,12 +87,15 @@ function go0() { points = 0; lives = 3; u = 0; dir = 1; $('screen').hidden = tru
 function setLanguage(l) { const s = TEXTS[l] ? l : 'en'; S = TEXTS[s]; document.documentElement.lang = s; document.title = S.title; head(); if (phase === 'title') { $('big').textContent = S.title; $('text').textContent = S.help; $('start').textContent = S.start; } $('learn').textContent = S.rLearn; $('learn').hidden = !seen; }
 function size() { const p = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * p; cv.height = H * p; x.setTransform(p, 0, 0, p, 0, 0); }
 /* Introduction and pause on mistakes: the game stands still until the child clicks on. t = [what, why, how] */
-let seen = false, demo = 0, demoNo = 0; const sleep = ms => new Promise(f => setTimeout(f, ms));
+let seen = false, demo = 0, demoNo = 0, hold = ''; const sleep = ms => new Promise(f => setTimeout(f, ms));
 function explain(t, proceed, button) { Levelnado.mistake(...t); showPanel('pause', `<p class="what">${t[0]}</p><p><b>${S.rWhy}</b> ${t[1]}</p><p><b>${S.rHow}</b> ${t[2]}</p>`, [[button, () => { close(); proceed(); }]], 600); }
 function showPanel(kind, html, l, wait = 0) { document.body.classList.remove('pause', 'demo'); document.body.classList.add(kind); $('panelText').innerHTML = html; $('panel').hidden = false; $('panel').scrollTop = 0; $('panelButtons').replaceChildren(...l.map(([t, action, quiet]) => { const b = document.createElement('button'); b.textContent = t; b.className = quiet ? '' : 'main'; b.onclick = action; b.disabled = !!wait; return b; })); const b = $('panelButtons').firstChild, on = () => { if (!b.isConnected) return; b.disabled = false; b.focus({ preventScroll: true }); }; wait ? setTimeout(on, wait) : on(); }
 function close() { $('panel').hidden = true; document.body.classList.remove('pause', 'demo'); }
-function introduction() { demo = ++demoNo; Levelnado.intro('start'); go0(); showPanel('demo', `<p><b>${S.rBefore}</b> ${S.intro}</p>`, [[S.rSkip, () => doneDemo('skipped'), true]]); const no = demo; demonstrate(no).catch(() => {}).then(() => { $('finger').hidden = demo !== no ? $('finger').hidden : true; if (demo === no) showPanel('demo', `<p>${S.intro}</p>`, [[S.rYou, () => doneDemo('done')], [S.rRepeat, introduction, true]]); }); }
-function doneDemo(how) { demo = 0; $('finger').hidden = true; close(); seen = true; $('learn').hidden = false; Levelnado.intro(how); Levelnado.save({ intro: true }); go0(); }
+function introduction() { demo = ++demoNo; Levelnado.intro('start'); hold = 'read'; go0(); showPanel('demo', `<p>${S.intro}</p>`, [[S.rShow, () => showing(false)], [S.rSkip, () => doneDemo('skipped'), true]]); const no = demo; demonstrate(no).catch(() => {}).then(() => { $('finger').hidden = demo !== no ? $('finger').hidden : true; if (demo === no) showPanel('demo', `<p>${S.intro}</p>`, [[S.rYou, () => doneDemo('done')], [S.rRepeat, () => { introduction(); showing(false); }, true]]); }); }
+// The child reads first and taps on, then the finger shows a round slowly and can be paused (hold: '' = running)
+function showing(paused) { hold = paused ? 'pause' : ''; showPanel('demo', `<p><b>${S.rBefore}:</b> ${S.intro}</p>`, [paused ? [S.rNext, () => showing(false)] : [S.rPause, () => showing(true), true], [S.rSkip, () => doneDemo('skipped'), true]]); }
+const nap = async (ms, no) => { await sleep(ms); while (demo === no && hold) await sleep(60); };
+function doneDemo(how) { demo = 0; hold = ''; $('finger').hidden = true; close(); seen = true; $('learn').hidden = false; Levelnado.intro(how); Levelnado.save({ intro: true }); go0(); }
 const fingerClose = (x, y) => $('finger').style.translate = `${x}px ${y}px`;
 $('learn').onclick = introduction;
 for (const kind of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(kind, e => { if (demo && e.isTrusted && !e.target.closest?.('#panel,#sound') && e.key !== 'Tab') { e.stopImmediatePropagation(); e.preventDefault(); } }, { capture: true, passive: false });
@@ -100,7 +103,7 @@ const oval = (f, px, py, rx, ry, from = 0, until = 7) => { x.fillStyle = f; x.be
 function fraction(px, py, g, f) { x.fillStyle = f; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `${g}px Dela,sans-serif`; x.fillText(a, px, py - g * .66); x.fillText(b, px, py + g * .72); const w = x.measureText(Math.max(a, b)).width + g * .3; x.fillRect(px - w / 2, py - g * .06, w, g * .13); }
 function picture(j) {
   const dt = Math.min(.05, (j - old) / 1000 || 0); old = j; time += dt; const bo = B(), up = Math.min(H * .36, bo * .5), r = Math.min(58, W * .11);
-  if (phase === 'flight' || phase === 'title') { u += dir * tempo() * dt; if (u > 1) { u = 1; dir = -1; } if (u < 0) { u = 0; dir = 1; } }
+  if (phase === 'flight' || phase === 'title') { u += dir * tempo() * dt * (demo ? hold ? 0 : .6 : 1); if (u > 1) { u = 1; dir = -1; } if (u < 0) { u = 0; dir = 1; } }
   if (phase === 'sink') { y = Math.min(1, y + dt * 2.4); if (y === 1) bottom(); } if (phase === 'wait' && (clock -= dt) <= 0) lives ? isNew() : gameOver();
   const g = x.createLinearGradient(0, 0, 0, bo); g.addColorStop(0, '#141043'); g.addColorStop(1, '#5b35c9'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   for (let i = 0; i < 60; i++) { x.globalAlpha = .4 + .6 * Math.abs(Math.sin(time + i)); oval('#fff', i * 97.3 % W, i * 53.7 % (bo * .8), 1.6, 1.6); } x.globalAlpha = 1; oval('#ffe9a8', W * .84, H * .2, r * .8, r * .8);
@@ -116,8 +119,8 @@ function picture(j) {
   requestAnimationFrame(picture);
 }
 async function demonstrate(no) {
-  const F = $('finger'); F.hidden = false; fingerClose(W * .5, H * .3); await sleep(1500); while (demo === no && Math.abs(u - a / b) > .015) { fingerClose(W * .5 + (X(a / b) - W * .5) * .4, B() * .75); await sleep(12); }
-  if (demo !== no) return; F.classList.add('tapping'); landOn(); await sleep(300); F.classList.remove('tapping'); await sleep(1300);
+  await nap(0, no); if (demo !== no) return; const F = $('finger'); F.hidden = false; fingerClose(W * .5, H * .3); await nap(3000, no); while (demo === no && (hold || Math.abs(u - a / b) > .015)) { fingerClose(W * .5 + (X(a / b) - W * .5) * .4, B() * .75); await sleep(12); }
+  if (demo !== no) return; F.classList.add('tapping'); landOn(); await sleep(400); F.classList.remove('tapping'); await nap(2200, no);
 }
 $('start').onclick = go; cv.onpointerdown = landOn; addEventListener('keydown', e => { if (e.key === ' ' && phase === 'flight' && !e.repeat) { e.preventDefault(); landOn(); } }); addEventListener('resize', size);
 // Character and pets the way they look in the portal: { idle, side, walk: [4], ... } as finished pictures
