@@ -31,9 +31,9 @@ ${LN.CODE}
 
 // ${k[1]}
 const TEXTS = {
-  en: { intro: 'Add the two numbers and pick the right sum.', go: 'Got it', skip: 'Skip', next: 'Next', again: 'Play again', end: n => n + ' of 5 correct!',
+  en: { intro: 'Add the two numbers and pick the right sum.', go: 'Got it', skip: 'Skip', next: 'Next', again: 'Play again', world: 'Back to the world', end: n => n + ' of 5 correct!',
     what: (a, b, x) => 'You picked ' + x + ' for ' + a + ' + ' + b + '.', why: (a, b, x) => x + ' is ' + (x > a + b ? 'too big' : 'too small') + '.', how: (a, b) => 'Start at ' + a + ' and count ' + b + ' further: ' + (a + b) + '.' },
-  de: { intro: 'Zähl die beiden Zahlen zusammen und wähl das Ergebnis.', go: 'Verstanden', skip: 'Überspringen', next: 'Weiter', again: 'Noch mal', end: n => n + ' von 5 richtig!',
+  de: { intro: 'Zähl die beiden Zahlen zusammen und wähl das Ergebnis.', go: 'Verstanden', skip: 'Überspringen', next: 'Weiter', again: 'Noch mal', world: 'Zurück zur Welt', end: n => n + ' von 5 richtig!',
     what: (a, b, x) => 'Du hast bei ' + a + ' + ' + b + ' die ' + x + ' gewählt.', why: (a, b, x) => x + ' ist zu ' + (x > a + b ? 'groß' : 'klein') + '.', how: (a, b) => 'Starte bei ' + a + ' und zähl ' + b + ' weiter: ' + (a + b) + '.' },
 };
 
@@ -60,7 +60,7 @@ Levelnado.start(m => {
   // ${k[6]}
   const end = () => {
     Levelnado.result(right, right === 5 ? 3 : right === 4 ? 2 : right === 3 ? 1 : 0, true);
-    show(T.end(right), pics.cheer, [T.again, () => { task = right = 0; next(); }]);
+    show(T.end(right), pics.cheer, [T.again, () => { task = right = 0; next(); }], [T.world, () => Levelnado.exit()]);
   };
   // ${k[4]}
   const begin = how => { Levelnado.intro(how); Levelnado.save({ seen: true }); next(); };
@@ -164,10 +164,10 @@ Levelnado.start(m => {
   const choicePets = () => ({ none: [], one: [{ id: 'glimmi', ...PETS.start() }], three: [{ id: 'blubbo', ...PETS.start(), l: 10, d: 'shield' }, { id: 'brumsel', ...PETS.start(), l: 10, d: 'powerStone' }, { id: 'moosel', ...PETS.start(), l: 10, d: 'cookie' }] })[$('wPetChoice').value];
   function start(fresh, still) {
     if (!game) return; run?.end(); if (fresh || !state) state = { data: null, best: 0, stars: 0 }; const h = game.html, d = state; log = [];
-    info = LN.info(h); P = { info: !!info.creator, size: new Blob([h]).size <= 5e6, net: !/(?:src|href)\s*=\s*["']?(?:https?:)?\/\/|url\(\s*["']?(?:https?:)?\/\/|@import|\bfetch\s*\(|XMLHttpRequest|WebSocket/i.test(h), csp: /http-equiv\s*=\s*["']?Content-Security-Policy/i.test(h), licence: /MIT[- ]?(Lizenz|licen[sc]e)/i.test(h), ready: null, intro: d.intro ? true : null, mistake: null, result: null, final: null, save: null };
+    info = LN.info(h); P = { info: !!info.creator, size: new Blob([h]).size <= 5e6, net: !/(?:src|href)\s*=\s*["']?(?:https?:)?\/\/|url\(\s*["']?(?:https?:)?\/\/|@import|\bfetch\s*\(|XMLHttpRequest|WebSocket/i.test(h), csp: /http-equiv\s*=\s*["']?Content-Security-Policy/i.test(h), licence: /MIT[- ]?(Lizenz|licen[sc]e)/i.test(h), ready: null, intro: d.intro ? true : null, mistake: null, exit: null, result: null, final: null, save: null };
     run = LN.launch({ frame: $('wFrame'), html: h, title: game.name, start: () => ({ lang: LN.lang, data: d.data, best: d.best, stars: d.stars, age: info.age || '10-12', ...Portal.characters(choicePets()) }), open(fileType, m, error) {
       const { levelnado, type, ...rest } = m; log.unshift({ type: String(fileType), text: JSON.stringify(rest).slice(0, 400), error }); log.length = Math.min(log.length, 12);
-      if (fileType === 'ready') P.ready = true; if (fileType === 'save') { P.save = !error && P.save !== false; if (!error) d.data = m.data; }
+      if (fileType === 'ready') P.ready = true; if (fileType === 'exit') P.exit = true; if (fileType === 'save') { P.save = !error && P.save !== false; if (!error) d.data = m.data; }
       if (fileType === 'intro') { P.intro = !error && P.intro !== false; if (!error) d.intro = true; } if (fileType === 'mistake') P.mistake = !error && P.mistake !== false;
       if (fileType === 'result') { P.result = !error && P.result !== false; if (!error) { d.best = Math.max(d.best, m.score); d.stars = Math.max(d.stars, m.stars); if (m.final) { P.final = true; P.intro ??= false; } } } drawCheck();
     } });
