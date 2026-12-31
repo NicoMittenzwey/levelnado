@@ -4,7 +4,7 @@ window.Wardrobe = (() => {
   let isOpen = false, firstVisit = false, shelf = SHOP.shelves[0], sample = null, choice = null, V = null, time = 0, dancing = 0, turnBy = .35, train = null, pets = false, animal = null;
   const S = () => TEXTS[LN.lang];
   // The pet area has its own shelves: first the pets themselves, then their items. mine(id) = data of your own pet
-  const ANIMALS = { id: 'pet', name: { de: 'Pets', en: 'Pets' }, items: PETS.kinds }, shelves = () => pets ? [ANIMALS, ...PETS.shelves] : SHOP.shelves, mine = id => profile.t[id], none = () => !Object.keys(profile.t).length;
+  const ANIMALS = { id: 'pet', name: { de: 'Begleiter', en: 'Companions' }, items: PETS.kinds }, shelves = () => pets ? [ANIMALS, ...PETS.shelves] : SHOP.shelves, mine = id => profile.t[id], none = () => !Object.keys(profile.t).length;
   const animalSample = () => ({ id: animal, ...PETS.start(), ...mine(animal) }), belongs = (r, d) => r === ANIMALS ? !!mine(d.id) : free(r, d), on = d => shelf === ANIMALS ? d.id === animal : sample[pets ? shelf.field : shelf.id] === d.id;
   const construct = p => pets ? World.petBuild.construct(p) : World.build.construct(p);
 
