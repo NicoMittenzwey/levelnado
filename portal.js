@@ -198,5 +198,5 @@ window.Portal = (() => {
     profile.k = [...new Set([...profile.k, ...n.k])]; profile.p = profile.isNew ? n.p : Math.max(profile.p, n.p); profile.a = { ...n.a }; profile.isNew = false; for (const id in n.t) profile.t[id] = { ...profile.t[id], ...n.t[id], l: Math.max(n.t[id].l, profile.t[id]?.l || 1) }; if (n.m.length) profile.m = n.m; saveTo(); World.avatar(profile.a); World.pets?.(team());
     if (subject) World.state(state(subject), allStars(subject)); signs(); drawStart(); route();
   }
-  return { world: () => W, score, stars, adopt, profile, saveTo, home, launch, power, team, characters, PRESENT };
+  return { world: () => W, score, stars, adopt, profile, saveTo, home, launch, power, team, characters };
 })();

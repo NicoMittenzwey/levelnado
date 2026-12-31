@@ -44,7 +44,7 @@ window.Wardrobe = (() => {
 
   // Panel above the shelves: level, levelling up, taking along, name
   function drawPet() {
-    const s = S(), k = $('uPet'); k.hidden = !pets || shelf !== ANIMALS; $('uName').hidden = pets; if (!pets) return; const m = mine(animal), kind = PETS.find(animal), l = m?.l || 1; k.className = m ? '' : 'isNew';
+    const s = S(), k = $('uPet'); k.hidden = !pets || shelf !== ANIMALS; $('uName').hidden = pets || shelf.id !== 'character'; if (!pets) return; const m = mine(animal), kind = PETS.find(animal), l = m?.l || 1; k.className = m ? '' : 'isNew';
     const title = el('div', '', 'who'); title.append(el('b', PETS.name(animal, l)), el('span', `${w(kind.kind)}${m ? ' - ' + s.pLevel(l) : ''}`)); k.replaceChildren(title); if (!m) { k.append(el('p', none() ? s.pFirst : s.pPrevious)); return; }
     const b = el('div', '', 'level'); b.setAttribute('role', 'img'); b.setAttribute('aria-label', s.pLevel(l) + ' / ' + PETS.MAX); for (let i = 1; i <= PETS.MAX; i++) b.append(el('i', '', (i <= l ? 'on' : '') + (PETS.STAGES.includes(i) && i > 1 ? ' convert' : ''))); k.append(b);
     const power = Portal.power(), price = PETS.price(l), up = button('', 'up', levelling), convert = PETS.STAGES.find(x => x > l), z = el('div', '', 'action'); up.innerHTML = STAR + '<span></span>'; up.lastChild.textContent = l >= PETS.MAX ? s.pMax : power < price ? s.pMissing(price - power) : s.pUp(l + 1, price); up.disabled = l >= PETS.MAX || power < price;
@@ -69,7 +69,7 @@ window.Wardrobe = (() => {
     if (!m.hidden) m.replaceChildren(...['skin', 'hair', 'hairColor'].map(k => { const z = el('div', '', 'row'); z.append(el('span', s[k])); SHOP[k].forEach((v, i) => { const value = k === 'hair' ? v : i, b = button(k === 'hair' ? s.hairs[v] : '', k === 'hair' ? 'word' : 'color', () => { sample[k] = profile.a[k] = value; done(); draw(); }); if (k !== 'hair') { b.style.background = v; b.setAttribute('aria-label', `${s[k]} ${i + 1}`); } b.setAttribute('aria-pressed', sample[k] === value); z.append(b); }); return z; }));
     buttonBuy();
   }
-  function buttonBuy() { const s = S(), b = $('uBuy'), d = choice; b.hidden = !d; $('uHint').textContent = pets ? '' : firstVisit ? s.present(Portal.PRESENT) : ''; $('uWith').hidden = pets && firstVisit; $('uWith').textContent = firstVisit ? s.haveCode : s.takeAlong; if (pets && firstVisit) b.hidden = true; if (!d) return; if (pets && shelf === ANIMALS && none()) { b.disabled = false; b.textContent = s.pTake; return; } const missing = d.price - profile.p; b.disabled = missing > 0; b.textContent = missing > 0 ? s.missingAll(missing) : s.buying(d.price); }
+  function buttonBuy() { const s = S(), b = $('uBuy'), d = choice; b.hidden = !d; $('uWith').hidden = pets && firstVisit; $('uWith').textContent = firstVisit ? s.haveCode : s.takeAlong; if (pets && firstVisit) b.hidden = true; if (!d) return; if (pets && shelf === ANIMALS && none()) { b.disabled = false; b.textContent = s.pTake; return; } const missing = d.price - profile.p; b.disabled = missing > 0; b.textContent = missing > 0 ? s.missingAll(missing) : s.buying(d.price); }
   const done = () => { saveTo(); if (pets) World.pets?.(Portal.team()); else World.avatar(profile.a); wear(); };
   function take(d) {
     if (pets) {

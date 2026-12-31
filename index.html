@@ -5,6 +5,9 @@
 <title>Levelnado</title>
 <meta name="claude:search" content="Levelnado, a portal for free learning games from kindergarten to grade 10, in German and English. Four 3D worlds for four age groups: underwater world, island world, sky world and outer space, connected by a tornado. Every island is a subject with a map of levels and paths. Children walk to the levels with their own character, collect stars and points in games and get clothes, dances and characters in the wardrobe. Under Build games, a mini game shows what makes a good game. Idea dice, a starter file for coding and a ready-made build brief help with making your own game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Browsers with a night mode (Brave, Samsung) would recolour the page and show wrong skin and hair colours -->
+<meta name="darkreader-lock">
+<meta name="color-scheme" content="only light">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="workshop.css">
 </head>
@@ -54,10 +57,9 @@
   <div id="uPanel">
     <div id="uHead"><h2 id="uTitle"></h2><p class="balance"><span class="coin" aria-hidden="true"></span><b id="uPoints"></b></p></div>
     <div id="uKind"><button data-t="pMe"></button><button data-t="pets"></button></div>
-    <div id="uName"><label for="uNameField" data-t="nameAsk"></label><input id="uNameField" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="uNameTip"><small id="uNameTip" data-t="nameTip"></small></div>
     <nav id="uShelves"></nav>
-    <div id="uContent"><div id="uPet" hidden></div><div id="uItems"></div><div id="uPerson"></div></div>
-    <div id="uFoot"><div><p id="uHint"></p><button id="uWith"></button></div><button id="uBuy" class="thick" hidden></button><button id="uDone" class="thick"></button></div>
+    <div id="uContent"><div id="uName"><label for="uNameField" data-t="nameAsk"></label><input id="uNameField" maxlength="16" autocomplete="off" spellcheck="false" enterkeyhint="done" aria-describedby="uNameTip"><small id="uNameTip" data-t="nameTip"></small></div><div id="uPet" hidden></div><div id="uItems"></div><div id="uPerson"></div></div>
+    <div id="uFoot"><div><button id="uWith"></button></div><button id="uBuy" class="thick" hidden></button><button id="uDone" class="thick"></button></div>
   </div>
 </section>
 
