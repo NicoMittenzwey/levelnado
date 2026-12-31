@@ -2,7 +2,8 @@
 (window.GAMES ??= {}).numberreef = {
   // Count to 10
   counting: {
-    champion: { id: 'numberreef-counting', title: { de: 'Schatz-Zähler', en: 'Treasure Counter' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Zähle die Meerestiere und öffne die passende Schatztruhe.', en: 'Count the sea animals and open the matching treasure chest.' }, goal: { de: 'Dinge zählen und Mengen bis 10 erkennen', en: 'Count things and recognise amounts up to 10' } },
+    champion: { id: 'greatglow', title: { de: 'Das große Leuchten', en: 'The Great Glow' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 5 leuchtende Riffe', en: '2, 4 and 5 glowing reefs' }, short: { de: 'Hol genau so viele Lichttiere, wie die Laterne braucht, und wecke den großen Wal.', en: 'Bring exactly as many glow animals as the lantern needs and wake the great whale.' }, goal: { de: 'Mengen bis 10 abzählen und genau so viele holen', en: 'Count out amounts up to 10 and bring exactly that many' } },
+    challengers: [{ id: 'numberreef-counting', title: { de: 'Schatz-Zähler', en: 'Treasure Counter' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Zähle die Meerestiere und öffne die passende Schatztruhe.', en: 'Count the sea animals and open the matching treasure chest.' }, goal: { de: 'Dinge zählen und Mengen bis 10 erkennen', en: 'Count things and recognise amounts up to 10' } }],
   },
   // Shapes
   shapes: {
