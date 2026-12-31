@@ -20,7 +20,7 @@ window.TEXTS = {
     shop: 'Umkleide', whoAreYou: 'Wer bist du?', go: "Los geht's", done: 'Fertig', skin: 'Haut', hair: 'Haare', hairColor: 'Haarfarbe', hairs: { short: 'Kurz', lang: 'Lang', curls: 'Locken', braid: 'Zöpfe', ponytail: 'Pferdeschwanz', bun: 'Dutt', bob: 'Bob' },
     buying: n => `Holen für ${n} Punkte`, missingAll: n => `Dir fehlen noch ${n} Punkte`, belongs: 'Gehört dir', bought: n => `${n} gehört jetzt dir!`,
     // Pets
-    pets: 'Pets', pMe: 'Ich', pChoice: 'Wähl dein erstes Pet!', pFirst: 'Dein erstes Pet bekommst du geschenkt. Es begleitet dich auf den Inseln und in den Leveln.', pPrevious: 'Anprobieren kostet nichts. Hol es dir, dann kommt es mit in die Level.', pPresent: 'Geschenk', pTake: 'Das nehme ich!', pLevel: n => `Level ${n}`,
+    pets: 'Pets', pMe: 'Ich', pChoice: 'Wähl dein erstes Pet!', pFirst: 'Es begleitet dich auf den Inseln und in den Leveln.', pPrevious: 'Hol es dir, dann kommt es mit in die Level.', pTake: 'Das nehme ich!', pLevel: n => `Level ${n}`,
     pUp: (l, n) => `Auf Level ${l} für ${n} Sternkraft`, pMissing: n => n === 1 ? 'Dir fehlt noch 1 Stern' : `Dir fehlen noch ${n} Sterne`, pMax: 'Höchstes Level erreicht', pPower: n => `Du hast ${n} Sternkraft. Jeder Stern gibt sie einmal, deine Sterne behältst du.`, pConvert: l => `Bei Level ${l} verwandelt es sich!`,
     pFor: n => `Für ${n}`, pWith: 'Kommt mit', pFull: n => `Höchstens ${n} Pets können mitkommen.`, pName: 'Name', pNow: (n, l) => `${n} ist jetzt Level ${l}!`, pIsNew: (a, b) => `${a} hat sich verwandelt: ${b}!`,
     // Workshop
@@ -58,7 +58,7 @@ window.TEXTS = {
     nameAsk: 'Your nickname', nameTip: 'Optional. Best make one up, it stays on this device.', hello: n => `Hello ${n}!`, helloWho: 'Hello! What is your name?',
     shop: 'Wardrobe', whoAreYou: 'Who are you?', go: "Let's go", done: 'Done', skin: 'Skin', hair: 'Hair', hairColor: 'Hair colour', hairs: { short: 'Short', lang: 'Long', curls: 'Curls', braid: 'Pigtails', ponytail: 'Ponytail', bun: 'Bun', bob: 'Bob' },
     buying: n => `Get it for ${n} points`, missingAll: n => `You need ${n} more points`, belongs: 'Yours', bought: n => `${n} is now yours!`,
-    pets: 'Pets', pMe: 'Me', pChoice: 'Choose your first pet!', pFirst: 'Your first pet is a gift. It joins you on the islands and in the levels.', pPrevious: 'Trying it on is free. Get it and it will come along into the levels.', pPresent: 'Gift', pTake: 'I want this one!', pLevel: n => `Level ${n}`,
+    pets: 'Pets', pMe: 'Me', pChoice: 'Choose your first pet!', pFirst: 'It joins you on the islands and in the levels.', pPrevious: 'Get it and it will come along into the levels.', pTake: 'I want this one!', pLevel: n => `Level ${n}`,
     pUp: (l, n) => `To level ${l} for ${n} star power`, pMissing: n => n === 1 ? 'You need 1 more star' : `You need ${n} more stars`, pMax: 'Highest level reached', pPower: n => `You have ${n} star power. Every star gives it once, and you keep your stars.`, pConvert: l => `It transforms at level ${l}!`,
     pFor: n => `For ${n}`, pWith: 'Comes along', pFull: n => `At most ${n} pets can come along.`, pName: 'Name', pNow: (n, l) => `${n} is now level ${l}!`, pIsNew: (a, b) => `${a} has transformed: ${b}!`,
     workshop: 'Workshop', toWorld: 'To the game world',

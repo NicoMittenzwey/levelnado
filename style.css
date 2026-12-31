@@ -147,7 +147,7 @@ select.ok option{background:#fff;color:#10202e}
   #uName small{grid-column:1/-1}
   #wardrobe{grid-template:minmax(0,31fr) minmax(0,69fr)/minmax(0,1fr)}#uPanel{border-radius:28px 28px 0 0;padding:18px 16px 14px;gap:10px}
   #uShelves{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#uItems{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#uItems button{font-size:14px;padding:6px 4px 10px}#uItems canvas{max-width:84px}#uItems .price{top:5px;right:5px}#uItems .mine{top:6px;right:6px;font-size:12px}
-  .row span{width:100%;margin-bottom:-4px}.color{width:40px;height:40px;min-height:40px}#uFoot{gap:10px;padding:0 0 5px}#uFoot .thick{font-size:17px;padding:11px 20px;min-height:46px}
+  .row span{width:100%;margin-bottom:-4px}.color{width:40px;height:40px;min-height:40px}#uFoot{gap:10px;padding:0 0 5px}#uFoot:has(#uBuy:not([hidden])) #uWith{display:none}#uFoot .thick{font-size:17px;padding:11px 20px;min-height:46px}
   #purse{position:absolute;top:66px;right:14px;gap:6px}#purse button{width:44px}#account{padding:0 11px 0 8px;gap:6px}#greeting{max-width:calc(100vw - 246px);overflow:hidden;text-overflow:ellipsis}#zoom{right:14px;bottom:104px}#zoom button{width:44px;height:44px;padding:12px}#building{display:none}
   #start:not(.map)~#zoom{bottom:186px}
 }
