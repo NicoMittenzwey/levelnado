@@ -31,7 +31,7 @@ window.Wardrobe = (() => {
     if (pets) return paintPet();
     const { target, r, d } = wait.shift(); if (!target.isConnected) return; const a = { ...SHOP.start, back: 'without', hat: 'without', skin: sample.skin, hair: sample.hair, hairColor: sample.hairColor, ...(r.id !== 'character' && { character: sample.character }), [r.id]: d.id }, f = World.build.construct(r.id === 'character' ? SHOP.switchTo(a, d.id) : a), N = 180;
     V.scene.remove(V.fig.g); V.scene.add(f.g); V.pedestal.visible = false; f.g.rotation.y = r.id === 'back' ? 2.5 : .4; f.tick(r.id === 'dance' ? { wave: .5, bouncyBall: .07, spinningTop: .07, bodywave: .3, arcade: .4, headstand: .1 }[d.id] : 0, false, r.id === 'dance' && d.id);
-    V.r.setPixelRatio(1); V.r.setSize(N, N, false); V.camera.aspect = 1; V.camera.updateProjectionMatrix(); const head = r.id === 'hat' || r.id === 'character'; V.camera.position.set(0, head ? 2.5 : 1.6, head ? 4.6 : 6); V.camera.lookAt(0, head ? 2.2 : 1.35, 0); V.r.render(V.scene, V.camera);
+    V.r.setPixelRatio(1); V.r.setSize(N, N, false); V.camera.aspect = 1; V.camera.updateProjectionMatrix(); const head = r.id === 'hat' || r.id === 'character', near = head && f.up; V.camera.position.set(0, near ? f.up - .38 : head ? 2.5 : 1.6, near ? 3.3 : head ? 4.6 : 6); V.camera.lookAt(0, near ? f.up - .62 : head ? 2.2 : 1.35, 0); V.r.render(V.scene, V.camera);
     target.width = target.height = N; target.getContext('2d').drawImage(V.canvas, 0, 0); V.scene.remove(f.g); f.g.traverse(o => o.geometry?.dispose()); V.scene.add(V.fig.g);
   }
 
