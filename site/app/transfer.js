@@ -21,7 +21,8 @@ window.Transfer = (() => {
     naturereef-animals naturereef-garden naturereef-weather naturereef-water naturereef-technology naturereef-environment
     soundreef-colors soundreef-painting soundreef-sounds soundreef-rhythm soundreef-songs soundreef-theater
     bodyreef-body bodyreef-senses bodyreef-food bodyreef-teeth bodyreef-moving bodyreef-safe
-    friendsreef-feelings friendsreef-family friendsreef-friends friendsreef-rules friendsreef-festivals friendsreef-joiningin`.split(/\s+/);
+    friendsreef-feelings friendsreef-family friendsreef-friends friendsreef-rules friendsreef-festivals friendsreef-joiningin
+    seniormaths-rational`.split(/\s+/);
   const ITEMS = `character.person character.fox character.robot character.cat character.panda character.alien character.dino
     hat.without hat.helmet hat.cap hat.headphones hat.propeller hat.pirate hat.wizard hat.crown
     outfit.jacket outfit.hood outfit.jersey outfit.spacesuit outfit.hero outfit.knight

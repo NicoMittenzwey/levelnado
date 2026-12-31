@@ -20,7 +20,7 @@ The folder names are the ones in the page address: `#maths-fractions` is `games/
 | Underwater world, ages 4 to 6 | `numberreef`, `languagereef`, `naturereef`, `soundreef`, `bodyreef`, `friendsreef` |
 | Island world, grades 1 to 4 | `juniormaths`, `juniorgerman`, `juniorenglish`, `juniorscience`, `music`, `art`, `ethics` |
 | Sky world, grades 5 and 6 | `maths`, `biology`, `geography`, `physics`, `history`, `english` |
-| Outer space, grades 7 to 10 | no games yet, for the subjects see `site/levels/worlds.js` |
+| Outer space, grades 7 to 10 | `seniormaths`, for the other subjects see `site/levels/worlds.js` |
 
 ## Add a game
 
