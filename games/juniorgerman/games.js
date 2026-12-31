@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).juniorgerman = {
   // Letters and sounds
   letters: {
-    champion: { id: 'juniorgerman-letters', title: { de: 'Laut-Ballons', en: 'Sound Balloons' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Runden in einer Runde', en: '3, 6 and 10 rounds in one go' }, short: { de: 'Lass alle Ballons platzen, deren Bild mit dem gesuchten Buchstaben anfängt.', en: 'Pop all balloons whose picture starts with the right letter in German.' }, goal: { de: 'Laute hören und den richtigen Buchstaben zuordnen', en: 'Hear sounds and match the right letter' } },
+    champion: { id: 'magicpen', title: { de: 'Zauberstift', en: 'Magic Pen' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3 Buchstaben, 6 Buchstaben, Drache geweckt', en: '3 letters, 6 letters, dragon awake' }, short: { de: 'Schreib den ersten Buchstaben mit dem Zauberstift, und das Ding wird lebendig. Weck den Drachen und bring die Farben zurück!', en: 'Write the first letter of a German word with the magic pen and the thing comes alive. Wake the dragon and bring back the colours!' }, goal: { de: 'Laute hören, den richtigen Buchstaben finden und schreiben', en: 'Hear the first sound, find the right letter and write it' } },
+    challengers: [
+      { id: 'juniorgerman-letters', title: { de: 'Laut-Ballons', en: 'Sound Balloons' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Runden in einer Runde', en: '3, 6 and 10 rounds in one go' }, short: { de: 'Lass alle Ballons platzen, deren Bild mit dem gesuchten Buchstaben anfängt.', en: 'Pop all balloons whose picture starts with the right letter in German.' }, goal: { de: 'Laute hören und den richtigen Buchstaben zuordnen', en: 'Hear sounds and match the right letter' } },
+    ],
   },
   // Syllables and first words
   syllables: {
