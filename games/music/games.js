@@ -18,7 +18,7 @@
   },
   // Dances of the world
   dance: {
-    champion: { id: 'music-dance', title: { de: 'Tanz-Weltreise', en: 'Dance World Tour' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Tänze in einer Runde', en: '3, 6 and 10 dances in one go' }, short: { de: 'Tanz die Schritte nach und finde heraus, aus welchem Land ein Tanz kommt.', en: 'Copy the dance steps and find out where a dance comes from.' }, goal: { de: 'Musik in Bewegung umsetzen und Tänze kennenlernen', en: 'Turn music into movement and get to know dances' } },
+    champion: { id: 'music-dance', title: { de: 'Tanz-Weltreise', en: 'Dance World Tour' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Tänze in einer Runde', en: '3, 6 and 10 dances in one go' }, short: { de: 'Tanz die Schritte nach und finde heraus, wer schnell und wer langsam tanzt.', en: 'Copy the dance steps and find out who dances fast and who dances slowly.' }, goal: { de: 'Musik in Bewegung umsetzen und Tänze kennenlernen', en: 'Turn music into movement and get to know dances' } },
   },
   // Composers and opera
   composers: {

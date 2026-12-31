@@ -18,7 +18,7 @@ Object.assign(TEXTS.de, {
   good: [
     ['Es sieht episch aus', 'Man landet in einer eigenen Welt, in der sich etwas bewegt. Schon das erste Bild macht Lust aufs Spielen.'],
     ['Es fühlt sich gut an', 'Jeder Klick wirkt sofort, mit Bewegung und Ton. Eine Runde dauert ein bis drei Minuten und wird langsam schwerer. Danach will man gleich noch eine, und ein Knopf führt zurück zur Welt.'],
-    ['Es zeigt kurz, wie es geht', 'Die Einführung ist zum Mitmachen, dauert höchstens 30 Sekunden und lässt sich überspringen. Beim nächsten Mal geht es direkt los.'],
+    ['Es zeigt kurz, wie es geht', 'Die Einführung ist kurz und zum Mitmachen. Weiter geht es erst, wenn das Kind tippt, und sie lässt sich überspringen. Beim nächsten Mal geht es direkt los.'],
     ['Es hilft bei Fehlern', 'Das Spiel hält an, auch die Uhr. Es zeigt am Bild, was passiert ist, warum das falsch war und wie man es löst. Weiter geht es erst, wenn man selbst drückt. Danach kommt eine ähnliche Aufgabe.'],
     ['Man gewinnt durch Verstehen', 'Das Thema steckt im Spiel selbst. Wer es verstanden hat, wird besser. Fragen mit vier Antworten zum Anklicken sind kein Spiel.'],
     ['Alle können mitspielen', 'Es läuft am Handy und am Computer und kann mindestens Englisch. Nichts Brutales, keine Werbung, keine Fragen nach Namen oder Daten.'],
@@ -83,7 +83,8 @@ Ein gutes Spiel erfüllt alle sechs Punkte:
 - Kein grelles Blitzen. Bei prefers-reduced-motion weniger Bewegung.
 
 3. Es hat eine kleine Einführung
-- Höchstens drei Schritte und 30 Sekunden, direkt am echten Spielbild. Das Kind macht jeden Schritt selbst, statt lange Texte zu lesen.
+- Höchstens drei kurze Schritte, direkt am echten Spielbild. Das Kind macht jeden Schritt selbst, statt lange Texte zu lesen.
+- Das Kind bestimmt das Tempo: Kein Text verschwindet von allein, weiter geht es erst nach dem Tippen. Vorgeführte Bewegungen sind langsam und lassen sich anhalten. Uhr und Gegner stehen beim Lesen still.
 - Der Knopf "Überspringen" ist von Anfang an sichtbar.
 - Danach merkt sich das Spiel mit Levelnado.save, dass die Einführung gesehen wurde. Beim nächsten Mal startet es direkt. Über einen kleinen Knopf kann man die Einführung jederzeit wieder ansehen.
 
@@ -115,10 +116,10 @@ ${info}
 
 ${LN.CODE}
 
-- Beim Start Levelnado.start(m => { ... }) aufrufen. m.lang ist die Sprache, m.data der letzte Spielstand oder null, m.best der Rekord, m.stars die bisherigen Sterne, m.avatar die Spielfigur des Kindes und m.pets seine Pets (0 bis 3, das erste ist vorn).
-- Figur und Pets zeigen, so wie sie sind: m.avatar.pictures und m.pets[i].pictures enthalten fertige Bilder als data-URL mit durchsichtigem Hintergrund: idle (von vorn), side, walk (Liste mit 4 Bildern), jump, attack, hurt (alle nach rechts) und cheer (von vorn). Alle Bilder einer Figur sind gleich groß, die Füße stehen unten in der Mitte. Figur im Verhältnis 7:9, Pets quadratisch. Mal keine eigene Hauptfigur, wenn die des Kindes passt. m.avatar hat außerdem die Farben skin, top, legs, accent.
-- Zu jedem Pet: id, name, element ('fire', 'water', 'leaf', 'wind', 'spark', 'star'), level (1 bis 10), stage (1 bis 3) und item (null, 'heart', 'shield', 'time' oder 'power'). Ob und wie Pets mitspielen, entscheidest du: Sie können zuschauen und jubeln, helfen, selbst die gesteuerte Hauptfigur sein oder gegen Monster antreten, wobei richtige Antworten Schläge austeilen und falsche einstecken lassen. Ein höheres Level darf helfen, aber nie die Lösung verraten. Mit einem Pet auf Level 1 müssen alle drei Sterne schaffbar sein. Bringt das Kind keins mit, spielt das Spiel ohne Pet oder leiht Levelnado.lentPet aus.
-- Die Datei muss auch allein laufen, wenn man sie direkt im Browser öffnet. Der Baustein liefert dann eine Standard-Figur und ein Standard-Pet und merkt den Stand selbst.
+- Beim Start Levelnado.start(m => { ... }) aufrufen. m.lang ist die Sprache, m.data der letzte Spielstand oder null, m.best der Rekord, m.stars die bisherigen Sterne, m.avatar die Spielfigur des Kindes und m.pets seine Begleiter (0 bis 3, der erste ist vorn).
+- Figur und Begleiter (im Code: pets) zeigen, so wie sie sind: m.avatar.pictures und m.pets[i].pictures enthalten fertige Bilder als data-URL mit durchsichtigem Hintergrund: idle (von vorn), side, walk (Liste mit 4 Bildern), jump, attack, hurt (alle nach rechts) und cheer (von vorn). Alle Bilder einer Figur sind gleich groß, die Füße stehen unten in der Mitte. Figur im Verhältnis 7:9, Begleiter quadratisch. Mal keine eigene Hauptfigur, wenn die des Kindes passt. m.avatar hat außerdem die Farben skin, top, legs, accent.
+- Zu jedem Begleiter: id, name, element ('fire', 'water', 'leaf', 'wind', 'spark', 'star'), level (1 bis 10), stage (1 bis 3) und item (null, 'heart', 'shield', 'time' oder 'power'). Ob und wie Begleiter mitspielen, entscheidest du: Sie können zuschauen und jubeln, helfen, selbst die gesteuerte Hauptfigur sein oder gegen Monster antreten, wobei richtige Antworten Schläge austeilen und falsche einstecken lassen. Ein höheres Level darf helfen, aber nie die Lösung verraten. Mit einem Begleiter auf Level 1 müssen alle drei Sterne schaffbar sein. Bringt das Kind keinen mit, spielt das Spiel ohne Begleiter oder leiht Levelnado.lentPet aus.
+- Die Datei muss auch allein laufen, wenn man sie direkt im Browser öffnet. Der Baustein liefert dann eine Standard-Figur und einen Standard-Begleiter und merkt den Stand selbst.
 - Levelnado.intro('start') melden, wenn die Einführung beginnt, und Levelnado.intro('done') oder Levelnado.intro('skipped') am Ende.
 - Levelnado.mistake(was, warum, wie) bei jedem Fehler melden, mit genau den drei Sätzen, die das Kind sieht.
 - Levelnado.result(score, stars) bei jeder Verbesserung, Levelnado.result(score, stars, true) am Ende jeder Runde. stars ist 0 bis 3: 1 = Lernziel erreicht, 2 = stark, 3 = richtig schwer.
@@ -151,7 +152,7 @@ Object.assign(TEXTS.en, {
   good: [
     ['It looks epic', 'You land in a world of its own where things move. The very first picture makes you want to play.'],
     ['It feels great', 'Every click does something at once, with movement and sound. A round takes one to three minutes and slowly gets harder. Then you want another one straight away, and a button leads back to the world.'],
-    ['It quickly shows how it works', 'The introduction is hands-on, takes 30 seconds at most and can be skipped. Next time the game starts right away.'],
+    ['It quickly shows how it works', 'The introduction is short and hands-on. It only moves on when the child taps, and it can be skipped. Next time the game starts right away.'],
     ['It helps with mistakes', 'The game pauses, and so does the clock. It shows in the picture what happened, why it was wrong and how to solve it. It only goes on when you press the button. Then a similar task follows.'],
     ['You win by understanding', 'The topic is part of the game itself. If you understand it, you play better. Questions with four answers to click are not a game.'],
     ['Everyone can play', 'It runs on phones and computers and speaks at least English. Nothing violent, no ads, no questions about names or data.'],
@@ -216,7 +217,8 @@ A good game meets all six points:
 - No harsh flashing. Less movement with prefers-reduced-motion.
 
 3. It has a small introduction
-- At most three steps and 30 seconds, right on the real game picture. The child does each step instead of reading long texts.
+- At most three short steps, right on the real game picture. The child does each step instead of reading long texts.
+- The child sets the pace: no text disappears by itself, it only moves on after a tap. Movements that are shown are slow and can be paused. Clock and opponents stand still while the child reads.
 - The "Skip" button is visible from the start.
 - Afterwards the game uses Levelnado.save to remember that the introduction was seen. Next time it starts right away. A small button brings the introduction back at any time.
 
@@ -248,10 +250,10 @@ ${info}
 
 ${LN.CODE}
 
-- Call Levelnado.start(m => { ... }) at the start. m.lang is the language, m.data the last saved state or null, m.best the best score, m.stars the stars so far, m.avatar the child's character and m.pets their pets (0 to 3, the first one leads).
-- Show the character and pets as they are: m.avatar.pictures and m.pets[i].pictures hold ready-made pictures as data URLs with a transparent background: idle (from the front), side, walk (a list of 4), jump, attack, hurt (all facing right) and cheer (from the front). All pictures of one figure have the same size, feet at the bottom centre. The character is 7:9, pets are square. Do not draw a main character of your own if the child's fits. m.avatar also has the colours skin, top, legs, accent.
-- For each pet: id, name, element ('fire', 'water', 'leaf', 'wind', 'spark', 'star'), level (1 to 10), stage (1 to 3) and item (null, 'heart', 'shield', 'time' or 'power'). You decide whether and how pets take part: they can watch and cheer, help, be the main character the child controls, or face monsters, where right answers land hits and wrong ones take hits. A higher level may help but must never give away the solution. All three stars must be possible with a level 1 pet. If the child brings none, play without a pet or borrow Levelnado.lentPet.
-- The file must also run on its own when opened directly in a browser. The building block then supplies a default character and a default pet and keeps the progress itself.
+- Call Levelnado.start(m => { ... }) at the start. m.lang is the language, m.data the last saved state or null, m.best the best score, m.stars the stars so far, m.avatar the child's character and m.pets their companions (0 to 3, the first one leads).
+- Show the character and companions (called pets in the code) as they are: m.avatar.pictures and m.pets[i].pictures hold ready-made pictures as data URLs with a transparent background: idle (from the front), side, walk (a list of 4), jump, attack, hurt (all facing right) and cheer (from the front). All pictures of one figure have the same size, feet at the bottom centre. The character is 7:9, companions are square. Do not draw a main character of your own if the child's fits. m.avatar also has the colours skin, top, legs, accent.
+- For each companion: id, name, element ('fire', 'water', 'leaf', 'wind', 'spark', 'star'), level (1 to 10), stage (1 to 3) and item (null, 'heart', 'shield', 'time' or 'power'). You decide whether and how companions take part: they can watch and cheer, help, be the main character the child controls, or face monsters, where right answers land hits and wrong ones take hits. A higher level may help but must never give away the solution. All three stars must be possible with a level 1 companion. If the child brings none, play without a companion or borrow Levelnado.lentPet.
+- The file must also run on its own when opened directly in a browser. The building block then supplies a default character and a default companion and keeps the progress itself.
 - Report Levelnado.intro('start') when the introduction begins and Levelnado.intro('done') or Levelnado.intro('skipped') at its end.
 - Report Levelnado.mistake(what, why, how) on every mistake, with exactly the three sentences the child sees.
 - Levelnado.result(score, stars) on every improvement, Levelnado.result(score, stars, true) at the end of every round. stars is 0 to 3: 1 = learning goal reached, 2 = strong, 3 = really hard.
@@ -266,6 +268,6 @@ Object.assign(TEXTS.en.checks, { info: 'Says who built it', intro: 'Has an intro
 TEXTS.en.error.step = "invalid: only 'start', 'done' and 'skipped' are allowed"; TEXTS.en.error.explanation = 'incomplete: what, why and how need one sentence each';
 
 // Pets on the workbench and in the interface
-Object.assign(TEXTS.de, { wPets: 'Pets zum Testen', wPetChoice: { mine: 'Meine Pets', none: 'Ohne Pet', one: 'Eins auf Level 1', three: 'Drei auf Level 10' } }); Object.assign(TEXTS.en, { wPets: 'Pets for testing', wPetChoice: { mine: 'My pets', none: 'No pet', one: 'One at level 1', three: 'Three at level 10' } });
-TEXTS.de.apiList.push(['m.avatar.pictures, m.pets[0].pictures', 'Fertige Bilder von Spielfigur und Pets, so wie das Kind sie gestaltet hat: idle, side, walk (4 Bilder), jump, cheer, attack und hurt. Einfach als Bildquelle einsetzen, die Füße stehen unten in der Mitte.'], ['m.pets', 'Bis zu drei Pets, jedes mit id, name, element, level (1 bis 10), stage (1 bis 3) und item. Ob sie zuschauen, helfen, kämpfen oder selbst gespielt werden, entscheidet dein Spiel. Die Liste kann leer sein, dann leiht dir Levelnado.lentPet eins.'], ['Ohne Levelnado', 'Öffnet man die Datei direkt im Browser, liefert der Baustein eine Standard-Figur und ein Standard-Pet. Rekord, Sterne und Spielstand bleiben dann in diesem Browser.']);
-TEXTS.en.apiList.push(['m.avatar.pictures, m.pets[0].pictures', 'Ready-made pictures of the character and pets, just as the child designed them: idle, side, walk (4 pictures), jump, cheer, attack and hurt. Use them as an image source, feet are at the bottom centre.'], ['m.pets', 'Up to three pets, each with id, name, element, level (1 to 10), stage (1 to 3) and item. Your game decides whether they watch, help, fight or are played themselves. The list can be empty, then Levelnado.lentPet lends you one.'], ['Without Levelnado', 'When the file is opened directly in a browser, the building block supplies a default character and a default pet. Best score, stars and saved state then stay in that browser.']);
+Object.assign(TEXTS.de, { wPets: 'Begleiter zum Testen', wPetChoice: { mine: 'Meine Begleiter', none: 'Ohne Begleiter', one: 'Einer auf Level 1', three: 'Drei auf Level 10' } }); Object.assign(TEXTS.en, { wPets: 'Companions for testing', wPetChoice: { mine: 'My companions', none: 'No companion', one: 'One at level 1', three: 'Three at level 10' } });
+TEXTS.de.apiList.push(['m.avatar.pictures, m.pets[0].pictures', 'Fertige Bilder von Spielfigur und Begleitern, so wie das Kind sie gestaltet hat: idle, side, walk (4 Bilder), jump, cheer, attack und hurt. Einfach als Bildquelle einsetzen, die Füße stehen unten in der Mitte.'], ['m.pets', 'Bis zu drei Begleiter, jeder mit id, name, element, level (1 bis 10), stage (1 bis 3) und item. Ob sie zuschauen, helfen, kämpfen oder selbst gespielt werden, entscheidet dein Spiel. Die Liste kann leer sein, dann leiht dir Levelnado.lentPet einen.'], ['Ohne Levelnado', 'Öffnet man die Datei direkt im Browser, liefert der Baustein eine Standard-Figur und einen Standard-Begleiter. Rekord, Sterne und Spielstand bleiben dann in diesem Browser.']);
+TEXTS.en.apiList.push(['m.avatar.pictures, m.pets[0].pictures', 'Ready-made pictures of the character and companions, just as the child designed them: idle, side, walk (4 pictures), jump, cheer, attack and hurt. Use them as an image source, feet are at the bottom centre.'], ['m.pets', 'Up to three companions, each with id, name, element, level (1 to 10), stage (1 to 3) and item. Your game decides whether they watch, help, fight or are played themselves. The list can be empty, then Levelnado.lentPet lends you one.'], ['Without Levelnado', 'When the file is opened directly in a browser, the building block supplies a default character and a default companion. Best score, stars and saved state then stay in that browser.']);

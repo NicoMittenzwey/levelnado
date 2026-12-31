@@ -37,7 +37,7 @@ h1{font:400 clamp(44px,10vw,104px)/1 Dela,sans-serif;margin:0;text-shadow:0 5px 
 #finger{position:fixed;left:0;top:0;z-index:4;width:46px;pointer-events:none;margin:-3px 0 0 -20px;filter:drop-shadow(0 4px 3px #0007)}#finger svg{display:block;transition:transform .1s;transform-origin:45% 0}#finger.tapping svg{transform:scale(.8)}#finger.tapping::before{content:"";position:absolute;left:-2px;top:-19px;width:44px;height:44px;border-radius:50%;border:5px solid #ffd02e;box-sizing:border-box}
 #screen #learn{font-size:17px;padding:10px 20px;background:#ffffff26;color:#fff;box-shadow:none;border-radius:14px}
 @media(max-width:480px),(max-height:480px){#panel{padding:8px 14px;font-size:15px;line-height:1.3}#panel p{margin-bottom:5px}#panel .what{font-size:16px}#panelButtons button{min-height:44px;font-size:17px;padding:6px 20px}.demo #panel{font-size:14px;padding:8px 12px}}
-#panel{bottom:8px;max-height:52vh}.demo #panel{bottom:auto;top:58px}@media(min-width:900px){.demo #panel{display:block;left:16px;top:70px;translate:none;width:300px}.demo #panel p{margin-bottom:10px}}@media(max-height:480px){.demo #panel{display:block;left:8px;translate:none;width:205px;font-size:13px;max-height:none}.demo #panel p{margin-bottom:6px}.demo #panelButtons{flex-direction:row}.demo #panelButtons button{font-size:14px;padding:4px 10px}}</style>
+#panel{bottom:8px;max-height:52vh}.demo #panel{bottom:auto;top:58px}@media(min-width:900px){.demo #panel{display:block;left:16px;top:70px;translate:none;width:300px}.demo #panel p{margin-bottom:10px}}@media(max-height:480px){.demo #panel{display:block;left:8px;translate:none;width:250px;font-size:13px;max-height:none}.demo #panel p{margin-bottom:6px}.demo #panelButtons{flex-direction:row;flex-wrap:nowrap;gap:6px}.demo #panelButtons button{font-size:13px;padding:4px 8px;flex:1 1 auto;white-space:nowrap}}</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -78,14 +78,14 @@ const Levelnado = (() => {
   };
 })();
 Object.assign(TEXTS.de, {
-  rWhy: 'Warum?', rHow: 'So geht es:', rNext: 'Weiter', rEnd: 'Zum Ergebnis', rBefore: 'Schau kurz zu', rSkip: 'Überspringen', rYou: 'Jetzt du!', rRepeat: 'Nochmal zeigen', rLearn: 'Einführung ansehen',
+  rWhy: 'Warum?', rHow: 'So geht es:', rNext: 'Weiter', rEnd: 'Zum Ergebnis', rBefore: 'Schau kurz zu', rSkip: 'Überspringen', rYou: 'Jetzt du!', rShow: 'Zeig es mir', rPause: 'Anhalten', rRepeat: 'Nochmal zeigen', rLearn: 'Einführung ansehen',
   rStill: 'Nochmal versuchen', intro: 'Such Steine, die zusammen genau so lang sind wie der Abgrund. Verschiedene Brüche rechnest du dafür in gleiche Teile um: 1/2 ist so lang wie 2/4.',
   short: (t, s, l, n) => `Die Brücke ist zu kurz: ${t}${n > 1 ? ` = ${s}` : ''}, der Abgrund ist ${l}.`, lang: (t, s, l, n) => `Die Brücke ist zu lang: ${t}${n > 1 ? ` = ${s}` : ''}, der Abgrund ist nur ${l}.`,
   calc: (t, s, l, d, k, n) => `${n > 1 ? 'Rechne alles in gleich große Teile um' : 'Vergleiche die Längen'}: ${t === s ? '' : t + ' = '}${s}. Der Abgrund ist ${l}, also ${k ? 'fehlt noch' : 'ist sie'} ${d}${k ? '' : ' zu lang'}.`,
   equal: (n, l, g) => l === g || n < 2 ? `Der Abgrund ist ${l} lang. Die Steine müssen zusammen genau so viel ergeben.` : `Mit gleich großen Teilen geht es schneller: Der Abgrund ist ${l}, das ist dasselbe wie ${g}.`, so: (t, g) => t === g ? `Nimm ${t}.` : `Nimm ${t}, denn ${g}.`,
 });
 Object.assign(TEXTS.en, {
-  rWhy: 'Why?', rHow: 'How to do it:', rNext: 'Continue', rEnd: 'See your result', rBefore: 'Watch this first', rSkip: 'Skip', rYou: 'Your turn!', rRepeat: 'Show me again', rLearn: 'Watch the introduction',
+  rWhy: 'Why?', rHow: 'How to do it:', rNext: 'Continue', rEnd: 'See your result', rBefore: 'Watch this first', rSkip: 'Skip', rYou: 'Your turn!', rShow: 'Show me', rPause: 'Pause', rRepeat: 'Show me again', rLearn: 'Watch the introduction',
   rStill: 'Try again', intro: 'Find stones that together are exactly as long as the gap. To compare different fractions, change them into equal parts: 1/2 is as long as 2/4.',
   short: (t, s, l, n) => `The bridge is too short: ${t}${n > 1 ? ` = ${s}` : ''}, the gap is ${l}.`, lang: (t, s, l, n) => `The bridge is too long: ${t}${n > 1 ? ` = ${s}` : ''}, the gap is only ${l}.`,
   calc: (t, s, l, d, k, n) => `${n > 1 ? 'Change everything into parts of the same size' : 'Compare the lengths'}: ${t === s ? '' : t + ' = '}${s}. The gap is ${l}, so it is ${d} too ${k ? 'short' : 'long'}.`,
@@ -175,18 +175,21 @@ function panel() { $('number').textContent = S.bridges + ' ' + stage; $('rec').t
 function beep(f, d, kind) { if (!sound) return; try { ac ??= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = kind; o.frequency.setValueAtTime(f, t); if (kind === 'sawtooth') o.frequency.exponentialRampToValueAtTime(f * .4, t + d); g.gain.setValueAtTime(.09, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(ac.destination); o.start(); o.stop(t + d); } catch (e) {} }
 
 /* Introduction and pause on mistakes: the game stands still until the child clicks on. t = [what, why, how] */
-let seen = false, demo = 0, demoNo = 0; const sleep = ms => new Promise(f => setTimeout(f, ms));
+let seen = false, demo = 0, demoNo = 0, hold = ''; const sleep = ms => new Promise(f => setTimeout(f, ms));
 function explain(t, proceed, button) { Levelnado.mistake(...t); showPanel('pause', `<p class="what">${t[0]}</p><p><b>${S.rWhy}</b> ${t[1]}</p><p><b>${S.rHow}</b> ${t[2]}</p>`, [[button, () => { close(); proceed(); }]], 600); }
 function showPanel(kind, html, l, wait = 0) { document.body.classList.remove('pause', 'demo'); document.body.classList.add(kind); $('panelText').innerHTML = html; $('panel').hidden = false; $('panel').scrollTop = 0; $('panelButtons').replaceChildren(...l.map(([t, action, quiet]) => { const b = document.createElement('button'); b.textContent = t; b.className = quiet ? '' : 'main'; b.onclick = action; b.disabled = !!wait; return b; })); const b = $('panelButtons').firstChild, on = () => { if (!b.isConnected) return; b.disabled = false; b.focus({ preventScroll: true }); }; wait ? setTimeout(on, wait) : on(); }
 function close() { $('panel').hidden = true; document.body.classList.remove('pause', 'demo'); }
-function introduction() { demo = ++demoNo; Levelnado.intro('start'); go0(); showPanel('demo', `<p><b>${S.rBefore}</b> ${S.intro}</p>`, [[S.rSkip, () => doneDemo('skipped'), true]]); const no = demo; demonstrate(no).catch(() => {}).then(() => { $('finger').hidden = demo !== no ? $('finger').hidden : true; if (demo === no) showPanel('demo', `<p>${S.intro}</p>`, [[S.rYou, () => doneDemo('done')], [S.rRepeat, introduction, true]]); }); }
-function doneDemo(how) { demo = 0; $('finger').hidden = true; close(); seen = true; $('learn').hidden = false; Levelnado.intro(how); Levelnado.save({ intro: true }); go0(); }
+function introduction() { demo = ++demoNo; Levelnado.intro('start'); hold = 'read'; go0(); showPanel('demo', `<p>${S.intro}</p>`, [[S.rShow, () => showing(false)], [S.rSkip, () => doneDemo('skipped'), true]]); const no = demo; demonstrate(no).catch(() => {}).then(() => { $('finger').hidden = demo !== no ? $('finger').hidden : true; if (demo === no) showPanel('demo', `<p>${S.intro}</p>`, [[S.rYou, () => doneDemo('done')], [S.rRepeat, () => { introduction(); showing(false); }, true]]); }); }
+// The child reads first and taps on, then the finger shows a round slowly and can be paused (hold: '' = running)
+function showing(paused) { hold = paused ? 'pause' : ''; showPanel('demo', `<p><b>${S.rBefore}:</b> ${S.intro}</p>`, [paused ? [S.rNext, () => showing(false)] : [S.rPause, () => showing(true), true], [S.rSkip, () => doneDemo('skipped'), true]]); }
+const nap = async (ms, no) => { await sleep(ms); while (demo === no && hold) await sleep(60); };
+function doneDemo(how) { demo = 0; hold = ''; $('finger').hidden = true; close(); seen = true; $('learn').hidden = false; Levelnado.intro(how); Levelnado.save({ intro: true }); go0(); }
 const fingerClose = (x, y) => $('finger').style.translate = `${x}px ${y}px`;
 $('learn').onclick = introduction;
 for (const kind of ['pointerdown', 'pointerup', 'click', 'keydown']) addEventListener(kind, e => { if (demo && e.isTrusted && !e.target.closest?.('#panel,#sound') && e.key !== 'Tab') { e.stopImmediatePropagation(); e.preventDefault(); } }, { capture: true, passive: false });
 async function demonstrate(no) {
-  const F = $('finger'); let p = [W / 2, H * .7]; F.hidden = false; fingerClose(...p); await sleep(1400); const isOpen = [...round[0].solution], targets = []; round[0].stones.forEach((s, i) => { const k = isOpen.findIndex(l => l.z === s.z && l.n === s.n); if (k >= 0) { isOpen.splice(k, 1); targets.push($('stones').children[i]); } }); targets.push($('go'));
-  for (const z of targets) { const b = z.getBoundingClientRect(), q = [b.x + b.width / 2, b.y + b.height / 2], a = p; for (let i = 1; i <= 16; i++) { if (demo !== no) return; const k = i / 16; p = [a[0] + (q[0] - a[0]) * k, a[1] + (q[1] - a[1]) * k]; fingerClose(...p); await sleep(30); } F.classList.add('tapping'); await sleep(120); if (demo !== no) return; z.click(); await sleep(130); F.classList.remove('tapping'); await sleep(750); }
+  await nap(0, no); if (demo !== no) return; const F = $('finger'); let p = [W / 2, H * .7]; F.hidden = false; fingerClose(...p); await nap(2200, no); const isOpen = [...round[0].solution], targets = []; round[0].stones.forEach((s, i) => { const k = isOpen.findIndex(l => l.z === s.z && l.n === s.n); if (k >= 0) { isOpen.splice(k, 1); targets.push($('stones').children[i]); } }); targets.push($('go'));
+  for (const z of targets) { const b = z.getBoundingClientRect(), q = [b.x + b.width / 2, b.y + b.height / 2], a = p; for (let i = 1; i <= 32; i++) { if (demo !== no) return; const k = i / 32; p = [a[0] + (q[0] - a[0]) * k, a[1] + (q[1] - a[1]) * k]; fingerClose(...p); await nap(30, no); } await nap(300, no); F.classList.add('tapping'); await nap(200, no); if (demo !== no) return; z.click(); await sleep(180); F.classList.remove('tapping'); await nap(1400, no); }
   F.hidden = true; for (let i = 0; i < 60 && demo === no && phase === 'run'; i++) await sleep(60);
 }
 window.inspect = o => { if (o?.lives) hearts = o.lives; if (o?.rest) lava = 1 - o.rest; return { phase: phase === 'build' ? 'game' : !$('panel').hidden ? 'pause' : phase, points: stage, lives: hearts }; }; // for tests
