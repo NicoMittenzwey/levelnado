@@ -42,7 +42,9 @@ fi
   # every folder, parents first; "-" because most of them exist already
   while IFS= read -r f; do d=$(dirname "$f"); while [ "$d" != . ]; do echo "$d"; d=$(dirname "$d"); done; done < "$WORK/put" | sort -u | sed 's|.*|-mkdir "www/&"|'
   # the start page last, so that it never asks for files that are not there yet
-  { grep -vx 'index.html' "$WORK/put" || true; grep -x 'index.html' "$WORK/put" || true; } | sed 's|.*|put "&" "www/&"|'
+  # Rename replaces it in one step. Writing directly fails at OVH, where the placeholder page cannot be opened for writing
+  { grep -vx 'index.html' "$WORK/put" || true; } | sed 's|.*|put "&" "www/&"|'
+  if grep -qx 'index.html' "$WORK/put"; then printf 'put index.html www/.index.new\nrename www/.index.new www/index.html\n'; fi
   sed 's|.*|-rm "www/&"|' "$WORK/remove"
   git rev-parse HEAD > "$WORK/now"
   echo "put \"$WORK/now\" www/.uploaded-commit"
