@@ -12,7 +12,7 @@ window.Images = (() => {
   const POSES = { character: t => [['idle', .25, .4, false, ''], ['side', 1.2, .4, false, ''], ...run(t, 1.3), ['jump', 1.2, 0, false, 'jump'], ['cheer', .15, 0, false, 'cheer'], ['attack', 1.2, 0, false, 'shown'], ['hurt', 1.05, 0, false, 'aua']], pet: () => [['idle', .4, .4, false, ''], ['side', 1.12, .4, false, ''], ...run(13, 1.25), ['jump', 1.1, .3, false, 'jump'], ['cheer', .25, .26, false, 'cheer'], ['attack', 1.12, .2, false, 'attack'], ['hurt', .95, .2, false, 'hurt']] };
   function make(f, poses, wide, up, world, torso) {
     const { c, r, scene, camera } = open(), off = { walk: [] }, b = world * wide / up; r.setSize(wide, up, false); Object.assign(camera, { left: -b / 2, right: b / 2, top: world * .955, bottom: -world * .045 }); camera.updateProjectionMatrix(); camera.position.set(0, 3.2, 20); camera.lookAt(0, 0, 0); camera.position.y = 3.2;
-    scene.add(f.g); f.tick(0, false, ''); const y = torso.position.y;
+    scene.add(f.g); f.tick(0, false, 'cheer'); const y = torso.position.y;
     for (const [n, d, t, l, p] of poses) { f.g.rotation.y = d; f.tick(t, l, p); if (p) torso.position.y = y; r.render(scene, camera); let u = c.toDataURL('image/webp', .86); if (n === 'walk') off.walk.push(u); else off[n] = u; }
     scene.remove(f.g); f.g.traverse(o => { o.geometry?.dispose(); }); return off;
   }

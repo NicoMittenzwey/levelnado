@@ -3,7 +3,7 @@
 window.SHOP = (() => {
   const d = (id, de, en, price) => ({ id, name: { de, en }, price });
   return {
-    start: { character: 'person', skin: 1, hair: 'short', hairColor: 1, hat: 'helmet', outfit: 'jacket', back: 'backpack', dance: 'wave' },
+    start: { character: 'person', skin: 1, hair: 'short', hairColor: 1, hat: 'without', outfit: 'jacket', back: 'backpack', dance: 'wave' },
     skin: ['#ffdcc2', '#f2b98d', '#d3915f', '#a3653c', '#6d412a'], hairColor: ['#1f1a1c', '#5a3521', '#a5602c', '#f0c14e', '#d9482b', '#7a5cff'], hair: ['short', 'lang', 'curls', 'braid', 'ponytail', 'bun', 'bob'], // only append, transfer codes store the position
     human: c => c === 'person' || c === 'girl',
     // Both people share the hair setting. Whoever still has the standard haircut gets the one of the other person when switching
@@ -41,6 +41,7 @@ window.CHARACTER = ({ FE, THREE, Builder, box, cyl, cone, ico, ballAt, TAU }) =>
       b.add(half(.51), h, 0, .1, -.04, -.42); 
       if (a.hair === 'lang') b.add(ballAt(.44, 12, 8), h, 0, -.24, -.2, 0, 0, 0, 1.12, 1.25, .62); if (a.hair === 'braid') for (const s of [-1, 1]) b.add(ballAt(.12, 7, 6), '#ff4d5e', s * .5, -.02, -.12).add(ballAt(.17, 8, 6), h, s * .6, -.24, -.12, 0, 0, s * .25, .9, 1.7, .9);
       const tie = '#ff4d5e', covers = !['without', 'headphones', 'crown'].includes(a.hat), bangs = () => { if (covers) return; for (let i = -3; i <= 3; i++) b.add(ballAt(.13, 8, 6), h, i * .115, .3 - Math.abs(i) * .015, .4 - i * i * .022, -.25, i * .16, -i * .1, .85, .95, .5); };
+      if (a.hair === 'short' && !covers) for (let row = 0; row < 3; row++) for (let i = -2; i <= 2; i++) b.add(cone(.125, .34 - Math.abs(i) * .03, 7), h, i * .145 + .03, .56 - i * i * .035 - row * row * .02, .3 - row * .22, .55 - row * .4, 0, -i * .24 - .2); // swept-up spikes
       if (a.hair === 'ponytail') { if (!covers) b.add(ballAt(.3, 12, 8), h, .16, .33, .27, .3, 0, -.45, 1.15, .42, .75); const y = covers ? -.12 : 0; b.add(ballAt(.13, 8, 6), tie, -.4, .3 + y, -.24).add(ballAt(.2, 10, 8), h, -.55, .24 + y, -.27, 0, 0, -.5, 1, 1, .9).add(ballAt(.19, 10, 8), h, -.66, -.04 + y, -.24, 0, 0, -.12, .95, 1.45, .9).add(cone(.13, .32, 8), h, -.66, -.36 + y, -.22, PI, 0, -.12); } // to the side, so that it can be seen from the front
       if (a.hair === 'lang' && girl) { bangs(); for (const s of [-1, 1]) b.add(ballAt(.19, 9, 7), h, s * .45, -.2, -.02, 0, 0, s * .1, .75, 2, 1); }
       if (a.hair === 'bun') { bangs(); const [y, z] = covers ? [-.14, -.56] : [.52, -.34]; b.add(ballAt(.23, 10, 8), h, 0, y, z, 0, 0, 0, 1, .92, 1).add(ring(.16, .045), tie, 0, y * .82, z * .84, covers ? 0 : PI / 2 - .55); }
@@ -110,14 +111,17 @@ window.CHARACTER = ({ FE, THREE, Builder, box, cyl, cone, ico, ballAt, TAU }) =>
     a = { ...SHOP.start, ...a }; const g = new THREE.Group(), torso = new THREE.Group(), inner = new THREE.Group(), K = clothes(a), F = (HEADS[a.character] || HEADS.person)(a), moving = [], turnBy = [];
     if (FE.stage > 1) return GE.construct(a, K, F, HATS, BACK, DANCES);
     const M = 1.25; inner.position.y = -M; torso.add(inner); g.add(torso); // rotates around the centre of the body
-    const b = Builder(), l = Builder(); b.add(cyl(.4, .5, .95, 12), K.top, 0, 1.15, 0); K.extra(b, K); F.tail?.(b); (BACK[a.back] || BACK.without)(b, l, moving, inner); inner.add(b.net()); if (K.skirt) { const r = Builder(); K.skirt(r); const n = r.net(); inner.add(n); moving.push((t, run) => { n.scale.set(run ? 1.06 : 1, 1, run ? 1.32 : 1); n.rotation.z = Math.sin(t * (run ? 15 : 2.4)) * (run ? .04 : .012); }); }
+    const b = Builder(), l = Builder(); b.add(cyl(.45, .455, .95, 14), K.top, 0, 1.15, 0); for (const s of [-1, 1]) b.add(ballAt(.2, 10, 8), K.top, s * .42, 1.5, 0); K.extra(b, K); F.tail?.(b); (BACK[a.back] || BACK.without)(b, l, moving, inner); inner.add(b.net()); if (K.skirt) { const r = Builder(); K.skirt(r); const n = r.net(); inner.add(n); moving.push((t, run) => { n.scale.set(run ? 1.06 : 1, 1, run ? 1.32 : 1); n.rotation.z = Math.sin(t * (run ? 15 : 2.4)) * (run ? .04 : .012); }); }
     const head = new THREE.Group(), kb = Builder(), kl = Builder(); head.position.y = 2.02; F.head(kb, kl); (HATS[a.hat] || HATS.without)(kb, kl, turnBy); head.add(kb.net(), kl.net(true)); turnBy.forEach(([n]) => head.add(n)); head.traverse(o => o.receiveShadow = false); inner.add(head); // otherwise the face disappears in the shadow of the brim
     const legs = [-1, 1].map(s => { const n = Builder().add(cyl(.17, .18, .65, 8), K.leg, 0, -.32, 0).add(box(.3, .18, .46), K.shoe, 0, -.62, .07).net(); n.position.set(s * .21, .72, 0); inner.add(n); return n; });
-    const arms = [-1, 1].map(s => { const n = Builder().add(cyl(.13, .13, .66, 8), K.top, 0, -.28, 0).add(cyl(.145, .145, .1, 8), K.accent, 0, -.56, 0).add(ballAt(.15, 8, 6), F.hand, 0, -.68, 0).add(ballAt(FE.stage ? .06 : .001, 8, 6), F.hand, -s * .03, -.65, .13, 0, 0, 0, 1, 1.4, 1).net(); n.position.set(s * .52, 1.52, 0); inner.add(n); return n; });
+    const arms = [-1, 1].map(s => { const n = Builder().add(ballAt(.155, 10, 8), K.top).add(cyl(.15, .13, .34, 10), K.top, 0, -.17, 0).add(ballAt(.13, 10, 8), K.top, 0, -.34, 0).net(), e = Builder().add(cyl(.13, .125, .24, 10), K.top, 0, -.1, 0).add(cyl(.15, .15, .1, 10), K.accent, 0, -.23, 0).add(ballAt(.16, 10, 8), F.hand, 0, -.36, 0).add(ballAt(FE.stage ? .06 : .001, 8, 6), F.hand, -s * .03, -.33, .14, 0, 0, 0, 1, 1.4, 1).net(); e.position.y = -.34; n.add(e); n.elbow = e; n.position.set(s * .52, 1.52, 0); inner.add(n); return n; });
     const parts = { torso, head, arms, legs };
     return { g, head, colors: { skin: F.hand, top: K.top, legs: K.leg, accent: K.accent }, tick(t, run, dance) {
       const s = run ? Math.sin(t * 15) : 0; torso.position.set(0, M + Math.abs(s) * .12 + (run || dance ? 0 : Math.sin(t * 2.4) * .03), 0); torso.rotation.set(0, 0, 0); torso.scale.setScalar(1); head.rotation.set(0, 0, 0);
-      legs.forEach((b, i) => b.rotation.set((i ? 1 : -1) * s * .9, 0, 0)); arms.forEach((b, i) => b.rotation.set((i ? -1 : 1) * s * .9, 0, (i ? 1 : -1) * .2));
+      legs.forEach((b, i) => b.rotation.set((i ? 1 : -1) * s * .9, 0, 0)); arms.forEach((b, i) => b.rotation.set((i ? -1 : 1) * s * .9, 0, (i ? 1 : -1) * .2)); arms.forEach(b => b.elbow.rotation.set(run ? -1.2 : 0, 0, 0)); if (run) torso.rotation.x = .14;
+      if (!run && !dance) { // heroic stance: feet apart, one or both fists on the hips
+        const w = Math.min(1, Math.max(0, Math.sin(t * .55) * 4 + .5)), u = w * w * (3 - 2 * w); torso.rotation.set(0, -.22 * u, .03 * u); head.rotation.set(0, .16 * u + Math.sin(t * .8) * .14, -.05 * u); legs.forEach((b, i) => b.rotation.set((i ? -1 : 1) * .14 * u, 0, (i ? 1 : -1) * .17));
+        [1 - u, 1].forEach((k, i) => { const v = i ? 1 : -1; arms[i].rotation.set(.12 * k, 0, v * (.28 + .36 * k)); arms[i].elbow.rotation.set(-.35 * (1 - k), 0, -v * 1.3 * k); }); }
       if (dance && !run) DANCES[dance]?.(parts, t); moving.forEach(f => f(t, run)); turnBy.forEach(([n, v]) => n.rotation.y = t * v);
     } };
   }
