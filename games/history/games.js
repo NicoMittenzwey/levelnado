@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).history = {
   // Stone Age
   stoneage: {
-    champion: { id: 'stoneage', title: { de: 'Grabungsfieber', en: 'Dig Fever' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '4, 8 und 12 Grabungen in einer Runde', en: '4, 8 and 12 digs in one run' }, short: { de: 'Wisch die Erde weg und finde alte Schätze. Jäger, Bauer oder viel jünger: Wem gehörte das?', en: 'Wipe the soil away and find old treasures. Hunter, farmer or much younger: whose was it?' }, goal: { de: 'Funde der Alt- und Jungsteinzeit zuordnen', en: 'Sort finds from the Old and New Stone Age' } },
+    champion: { id: 'lastspark', title: { de: 'Der letzte Funke', en: 'The Last Spark' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: 'Eiszeit, Urwald und erstes Dorf geschafft', en: 'Ice age, wild forest and first village completed' }, short: { de: 'Der Urfrost will das Feuer der Menschen löschen. Renn mit deinem Begleiter durch die Steinzeit, bau Speer, Boot und Dorf und besiege das Mammut aus Eis.', en: 'The Great Frost wants to put out humanity\'s fire. Run through the Stone Age with your companion, build a spear, a boat and a village, and beat the mammoth of ice.' }, goal: { de: 'Alt- und Jungsteinzeit unterscheiden: vom Jagen und Sammeln zu Ackerbau und festen Häusern', en: 'Tell the Old and New Stone Age apart: from hunting and gathering to farming and solid houses' } },
+    challengers: [
+      { id: 'stoneage', title: { de: 'Grabungsfieber', en: 'Dig Fever' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '4, 8 und 12 Grabungen in einer Runde', en: '4, 8 and 12 digs in one run' }, short: { de: 'Wisch die Erde weg und finde alte Schätze. Jäger, Bauer oder viel jünger: Wem gehörte das?', en: 'Wipe the soil away and find old treasures. Hunter, farmer or much younger: whose was it?' }, goal: { de: 'Funde der Alt- und Jungsteinzeit zuordnen', en: 'Sort finds from the Old and New Stone Age' } },
+    ],
   },
   // Ancient Egypt
   egypt: {
