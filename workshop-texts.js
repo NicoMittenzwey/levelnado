@@ -17,7 +17,7 @@ Object.assign(TEXTS.de, {
   goodTitle: 'Das macht ein gutes Spiel aus', goodText: 'An diesen sechs Punkten messen wir jedes Spiel. Wie es gebaut wurde, ist dabei egal.',
   good: [
     ['Es sieht episch aus', 'Man landet in einer eigenen Welt, in der sich etwas bewegt. Schon das erste Bild macht Lust aufs Spielen.'],
-    ['Es fühlt sich gut an', 'Jeder Klick wirkt sofort, mit Bewegung und Ton. Eine Runde dauert ein bis drei Minuten und wird langsam schwerer. Danach will man gleich noch eine.'],
+    ['Es fühlt sich gut an', 'Jeder Klick wirkt sofort, mit Bewegung und Ton. Eine Runde dauert ein bis drei Minuten und wird langsam schwerer. Danach will man gleich noch eine, und ein Knopf führt zurück zur Welt.'],
     ['Es zeigt kurz, wie es geht', 'Die Einführung ist kurz und zum Mitmachen. Weiter geht es erst, wenn das Kind tippt, und sie lässt sich überspringen. Beim nächsten Mal geht es direkt los.'],
     ['Es hilft bei Fehlern', 'Das Spiel hält an, auch die Uhr. Es zeigt am Bild, was passiert ist, warum das falsch war und wie man es löst. Weiter geht es erst, wenn man selbst drückt. Danach kommt eine ähnliche Aufgabe.'],
     ['Man gewinnt durch Verstehen', 'Das Thema steckt im Spiel selbst. Wer es verstanden hat, wird besser. Fragen mit vier Antworten zum Anklicken sind kein Spiel.'],
@@ -79,6 +79,7 @@ Ein gutes Spiel erfüllt alle sechs Punkte:
 2. Es fühlt sich gut an
 - Jede Eingabe wirkt sofort, mit Bewegung und Ton. Erfolge werden gefeiert, Serien belohnt. Der Ton lässt sich abschalten.
 - Eine Runde dauert ein bis drei Minuten. Die ersten Aufgaben schafft jeder, danach wird es langsam schwerer. Zufällige Aufgaben, damit keine Runde der anderen gleicht.
+- Ist das Spiel zu Ende, stehen gut sichtbar zwei Knöpfe da: "Noch mal" und "Zurück zur Welt". Der zweite ruft Levelnado.exit() auf.
 - Kein grelles Blitzen. Bei prefers-reduced-motion weniger Bewegung.
 
 3. Es hat eine kleine Einführung
@@ -129,7 +130,7 @@ Geh zum Schluss alle sechs Punkte noch einmal durch, spiel in Gedanken eine Rund
 });
 TEXTS.de.apiList.unshift(['<script type="application/json" id="levelnado-info">', 'Im <head> deiner Datei: { "creator": "Name", "github": "freiwillig", "age": "10-12", "level": "maths-fractions", "model": "freiwillig", "prompt": "freiwillig" }. model ist die KI mit genauem Modellnamen oder "Real Human", wenn du ganz ohne KI gebaut hast, und zählt in der Bestenliste nach KI. prompt ist die Spielidee. creator hat höchstens 40 Zeichen, model 60, prompt 20.000. Daraus entstehen die Bestenlisten.']);
 TEXTS.de.apiList.splice(4, 0, ["Levelnado.intro('start')", "Wenn die Einführung beginnt. Am Ende 'done' oder, wenn sie übersprungen wurde, 'skipped'. Dass sie schon gesehen wurde, merkt sich dein Spiel mit save."], ['Levelnado.mistake(was, warum, wie)', 'Bei jedem Fehler, mit den drei Sätzen, die das Kind sieht. Die Werkbank zeigt sie dir im Protokoll.']);
-Object.assign(TEXTS.de.checks, { info: 'Nennt, wer es gebaut hat', intro: 'Hat eine Einführung', mistake: 'Erklärt Fehler: was, warum und wie' });
+Object.assign(TEXTS.de.checks, { info: 'Nennt, wer es gebaut hat', intro: 'Hat eine Einführung', mistake: 'Erklärt Fehler: was, warum und wie', exit: 'Knopf "Zurück zur Welt" am Ende (einmal drücken)' });
 TEXTS.de.error.step = "ungültig: erlaubt sind 'start', 'done' und 'skipped'"; TEXTS.de.error.explanation = 'unvollständig: was, warum und wie brauchen je einen Satz';
 
 Object.assign(TEXTS.en, {
@@ -150,7 +151,7 @@ Object.assign(TEXTS.en, {
   goodTitle: 'What makes a good game', goodText: 'We measure every game by these six points. How it was built does not matter.',
   good: [
     ['It looks epic', 'You land in a world of its own where things move. The very first picture makes you want to play.'],
-    ['It feels great', 'Every click does something at once, with movement and sound. A round takes one to three minutes and slowly gets harder. Then you want another one straight away.'],
+    ['It feels great', 'Every click does something at once, with movement and sound. A round takes one to three minutes and slowly gets harder. Then you want another one straight away, and a button leads back to the world.'],
     ['It quickly shows how it works', 'The introduction is short and hands-on. It only moves on when the child taps, and it can be skipped. Next time the game starts right away.'],
     ['It helps with mistakes', 'The game pauses, and so does the clock. It shows in the picture what happened, why it was wrong and how to solve it. It only goes on when you press the button. Then a similar task follows.'],
     ['You win by understanding', 'The topic is part of the game itself. If you understand it, you play better. Questions with four answers to click are not a game.'],
@@ -212,6 +213,7 @@ A good game meets all six points:
 2. It feels great
 - Every input has an effect at once, with movement and sound. Successes are celebrated, streaks rewarded. The sound can be turned off.
 - A round takes one to three minutes. Everyone manages the first tasks, then it slowly gets harder. Random tasks, so no two rounds are the same.
+- When the game is over, two clearly visible buttons appear: "Play again" and "Back to the world". The second one calls Levelnado.exit().
 - No harsh flashing. Less movement with prefers-reduced-motion.
 
 3. It has a small introduction
@@ -262,7 +264,7 @@ Finally go through all six points once more, play a round with a mistake in your
 });
 TEXTS.en.apiList.unshift(['<script type="application/json" id="levelnado-info">', 'In the <head> of your file: { "creator": "name", "github": "optional", "age": "10-12", "level": "maths-fractions", "model": "optional", "prompt": "optional" }. model is the AI with its exact model name, or "Real Human" if you built entirely without AI, and counts in the top list by AI. prompt is the game idea. creator has at most 40 characters, model 60, prompt 20,000. The top lists are made from this.']);
 TEXTS.en.apiList.splice(4, 0, ["Levelnado.intro('start')", "When the introduction begins. At its end 'done' or, if it was skipped, 'skipped'. Your game uses save to remember that it was seen."], ['Levelnado.mistake(what, why, how)', 'On every mistake, with the three sentences the child sees. The workbench shows them in the log.']);
-Object.assign(TEXTS.en.checks, { info: 'Says who built it', intro: 'Has an introduction', mistake: 'Explains mistakes: what, why and how' });
+Object.assign(TEXTS.en.checks, { info: 'Says who built it', intro: 'Has an introduction', mistake: 'Explains mistakes: what, why and how', exit: '"Back to the world" button at the end (press it once)' });
 TEXTS.en.error.step = "invalid: only 'start', 'done' and 'skipped' are allowed"; TEXTS.en.error.explanation = 'incomplete: what, why and how need one sentence each';
 
 // Pets on the workbench and in the interface
