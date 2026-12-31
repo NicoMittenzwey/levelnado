@@ -28,7 +28,10 @@ jobs:
           fetch-depth: 0
       # A legal notice without details must not go online. If the details cannot be found at all, the upload stops as well
       - if: steps.access.outputs.ready == 'true'
-        run: "grep -q 'provider: {' topics.js && ! grep -E \"provider: .*(name|street|place|email): ''\" topics.js"
+        run: "grep -q 'provider: {' site/settings.js && ! grep -E \"provider: .*(name|street|place|email): ''\" site/settings.js"
+      # Every game has to be where its list says, and everything has to fit into the web space
+      - if: steps.access.outputs.ready == 'true'
+        run: node .github/check-games.js
       - if: steps.access.outputs.ready == 'true'
         env:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
