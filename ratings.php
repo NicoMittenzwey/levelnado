@@ -13,7 +13,7 @@ declare(strict_types=1);
 ini_set('display_errors', '0');
 
 const DATA_DIR = __DIR__ . '/../levelnado-data';
-const GAME_LISTS = ['topics.js', 'island-games.js', 'kindergarten-games.js']; // only games listed here are counted
+const GAME_LISTS = __DIR__ . '/games/*/games.js'; // only games listed here are counted
 const MIN_COMPARISONS = 30; // below this, the service does not suggest a new main game
 const LOCK_SECONDS = 30;    // seconds between two reports from the same connection for the same main game
 const PER_MINUTE = 300;     // reports per minute from everyone together
@@ -51,8 +51,8 @@ function save(string $name, array $d): void {
 
 function games(): array {
   $l = [];
-  foreach (GAME_LISTS as $file) {
-    $text = file_get_contents(__DIR__ . '/' . $file);
+  foreach (glob(GAME_LISTS) ?: throw new RuntimeException('game lists are missing') as $file) {
+    $text = file_get_contents($file);
     if ($text === false) throw new RuntimeException($file . ' is missing');
     preg_match_all('/\bid:\s*[\'"]([a-z0-9_-]{1,40})[\'"]/', $text, $m);
     foreach ($m[1] as $id) $l[$id] = true;

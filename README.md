@@ -7,17 +7,18 @@ The site has no build step: open `index.html` through any static web server. Cod
 
 | Path | What it is |
 | --- | --- |
-| `games/` | One self-contained HTML file per game, plus its preview picture |
-| `topics.js` | Site settings, subjects and levels for grades 5 and 6 |
-| `worlds.js` | Subjects and levels for all other ages |
-| `island-games.js`, `kindergarten-games.js` | Lists of the games for grades 1 to 4 and for kindergarten |
-| `texts.js`, `workshop-texts.js`, `legal.js` | All texts, German and English |
-| `portal.js`, `wardrobe.js`, `workshop.js`, `lab.js` | The game world, the wardrobe and the page for building games |
-| `shared.js` | Saving progress and the interface between games and site |
-| `transfer.js` | Taking progress to another device by code |
-| `world.js`, `scenes.js`, `motifs.js`, `environment.js`, `space.js`, `airship.js`, `detail.js` | The 3D worlds |
-| `character.js`, `detailed-character.js`, `pets.js`, `portraits.js` | Characters and pets |
+| `index.html` | The page itself |
+| `games/<subject>/<level>/` | All games of a level, one HTML file each plus its preview picture. See [games/README.md](games/README.md) |
+| `games/<subject>/games.js` | Which games a subject has and which one wears the crown |
+| `site/settings.js` | Name, address, legal notice, rating counter |
+| `site/levels/` | Subjects and levels: `topics.js` for grades 5 and 6, `worlds.js` for all other ages |
+| `site/texts/` | All texts, German and English |
+| `site/app/` | The game world, wardrobe and the page for building games. `shared.js` saves progress and talks to the games, `transfer.js` takes progress to another device |
+| `site/world/` | The 3D worlds |
+| `site/characters/` | Characters and pets |
+| `site/styles/`, `site/images/`, `site/fonts/`, `site/lib/` | Styles, pictures, fonts and libraries by others |
 | `ratings.php` | Counts ratings, as totals only |
 | `submissions/` | Games waiting for review, not published |
+| `.github/` | Upload to the web hosting, checks and forms |
 
 Want to build a game? Everything you need is in the "Build games" section on the site.

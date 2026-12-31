@@ -24,7 +24,7 @@ remote() {
     -P "${SFTP_PORT:-22}" "$FTP_NAME@$SERVER"
 }
 
-public() { grep -vE '^(\.git|submissions/|README\.md$|_headers$|wrangler\.jsonc$|\.assetsignore$|\.nojekyll$|CNAME$)' || true; }
+public() { grep -vE '^(\.git|submissions/|(.*/)?README\.md$|_headers$|wrangler\.jsonc$|\.assetsignore$|\.nojekyll$|CNAME$)' || true; }
 
 # "cd" fails if the folder www is missing, the get may fail on the very first upload
 printf 'cd www\n-get .uploaded-commit "%s/last"\n' "$WORK" > "$WORK/check"
@@ -46,6 +46,8 @@ fi
   { grep -vx 'index.html' "$WORK/put" || true; } | sed 's|.*|put "&" "www/&"|'
   if grep -qx 'index.html' "$WORK/put"; then printf 'put index.html www/.index.new\nrename www/.index.new www/index.html\n'; fi
   sed 's|.*|-rm "www/&"|' "$WORK/remove"
+  # folders that are empty now, deepest first; "-" because the others refuse to be deleted
+  while IFS= read -r f; do d=$(dirname "$f"); while [ "$d" != . ]; do [ -d "$d" ] || echo "$d"; d=$(dirname "$d"); done; done < "$WORK/remove" | sort -ru | sed 's|.*|-rmdir "www/&"|'
   git rev-parse HEAD > "$WORK/now"
   echo "put \"$WORK/now\" www/.uploaded-commit"
 } > "$WORK/batch"
