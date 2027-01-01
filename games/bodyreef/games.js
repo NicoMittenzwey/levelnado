@@ -2,7 +2,8 @@
 (window.GAMES ??= {}).bodyreef = {
   // My body
   body: {
-    champion: { id: 'bodyreef-body', title: { de: 'Zeig mir die Nase', en: 'Show Me Your Nose' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Finde Nase, Ohr, Knie und alles andere am Körper.', en: 'Find the nose, ear, knee and everything else on the body.' }, goal: { de: 'Körperteile benennen und wissen, was sie können', en: 'Name body parts and know what they do' } },
+    champion: { id: 'megarobo', title: { de: 'Mega-Robo', en: 'Mega Robo' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: 'Arme und Beine dran, Gesicht fertig, Meer gerettet', en: 'Arms and legs on, face complete, sea saved' }, short: { de: 'Bau den Riesenroboter zusammen, steig ein und steck den Stöpsel zurück ins Meer.', en: 'Put the giant robot together, climb in and plug the hole in the sea.' }, goal: { de: 'Körperteile benennen und wissen, was sie können', en: 'Name body parts and know what they do' } },
+    challengers: [{ id: 'bodyreef-body', title: { de: 'Zeig mir die Nase', en: 'Show Me Your Nose' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Finde Nase, Ohr, Knie und alles andere am Körper.', en: 'Find the nose, ear, knee and everything else on the body.' }, goal: { de: 'Körperteile benennen und wissen, was sie können', en: 'Name body parts and know what they do' } }],
   },
   // Five senses
   senses: {
