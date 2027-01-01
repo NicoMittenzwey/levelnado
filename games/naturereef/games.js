@@ -2,7 +2,8 @@
 (window.GAMES ??= {}).naturereef = {
   // Animals
   animals: {
-    champion: { id: 'naturereef-animals', title: { de: 'Wo wohnst du?', en: 'Where Do You Live?' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Bring jedes Tier nach Hause.', en: 'Take every animal home.' }, goal: { de: 'Tiere kennen und wissen, wo sie wohnen', en: 'Know animals and where they live' } },
+    champion: { id: 'skyturtle', title: { de: 'Die Himmels-Schildkröte', en: 'The Sky Turtle' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2 Länder, 4 Länder und alle Schildkrötenkinder geschlüpft', en: '2 lands, 4 lands and all baby turtles hatched' }, short: { de: 'Flieg auf einer riesigen Schildkröte, rette Tierkinder aus dem Wirbelsturm und bring sie nach Hause.', en: 'Fly on a giant turtle, rescue baby animals from the whirlwind and take them home.' }, goal: { de: 'Tiere kennen und wissen, wo sie wohnen', en: 'Know animals and where they live' } },
+    challengers: [{ id: 'naturereef-animals', title: { de: 'Wo wohnst du?', en: 'Where Do You Live?' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Bring jedes Tier nach Hause.', en: 'Take every animal home.' }, goal: { de: 'Tiere kennen und wissen, wo sie wohnen', en: 'Know animals and where they live' } }],
   },
   // Plants
   garden: {
