@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).english = {
   // Me and my family
   family: {
-    champion: { id: 'family', title: { de: 'Stammbaum-Spuk', en: 'Family Tree Spook' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '5, 10 und 15 Porträts in einer Runde', en: '5, 10 and 15 portraits in one run' }, short: { de: 'Im Spukschloss reden die Geister nur Englisch. Finde im Stammbaum, wen sie suchen.', en: 'The ghosts are looking for someone. Find the right person in the family tree.' }, goal: { de: 'Familienwörter und den Genitiv mit \'s verstehen', en: 'Understand family words and the possessive \'s' } },
+    champion: { id: 'captainnobody', title: { de: 'Kapitän Niemand', en: 'Captain Nobody' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: 'Nacht 1, 2 und 3 überstanden', en: 'Nights 1, 2 and 3 survived' }, short: { de: 'Ein Geisterkapitän ohne Namen hat deine Familie gestohlen. Hol sie mit Enterhaken, Säbel und Satzkanone zurück.', en: 'A ghost captain without a name has stolen your family. Get them back with hook, sabre and sentence cannon.' }, goal: { de: 'Über die Familie sprechen: Personen beschreiben, Alltag erzählen, sich vorstellen', en: 'Talk about your family: describe people, tell their day, introduce yourself' } },
+    challengers: [
+      { id: 'family', title: { de: 'Stammbaum-Spuk', en: 'Family Tree Spook' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '5, 10 und 15 Porträts in einer Runde', en: '5, 10 and 15 portraits in one run' }, short: { de: 'Im Spukschloss reden die Geister nur Englisch. Finde im Stammbaum, wen sie suchen.', en: 'The ghosts are looking for someone. Find the right person in the family tree.' }, goal: { de: 'Familienwörter und den Genitiv mit \'s verstehen', en: 'Understand family words and the possessive \'s' } },
+    ],
   },
   // Animals and nature
   animals: {
