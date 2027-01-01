@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).physics = {
   // Light and shadow
   light: {
-    champion: { id: 'light', title: { de: 'Laser-Labyrinth', en: 'Laser Maze' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '5, 10 und 15 Tore in einer Runde', en: '5, 10 and 15 gates in one run' }, short: { de: 'Dreh die Spiegel und lenke den Laser durch leuchtende Kristalle bis ins Tor.', en: 'Turn the mirrors and guide the laser through glowing crystals into the gate.' }, goal: { de: 'Verstehen, wie Spiegel Licht zurückwerfen', en: 'Understand how mirrors reflect light' } },
+    champion: { id: 'dragoneclipse', title: { de: 'Drachenfinsternis', en: 'Dragon Eclipse' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: 'Spiegel, Schatten und Mond gemeistert', en: 'Mirrors, shadows and the moon mastered' }, short: { de: 'Der Finsterdrache hat die Sonne geraubt. Lenk das letzte Licht mit Spiegeln, versteck dich im Schatten und schieb den Mond vor die Sonne.', en: 'The Dark Dragon has stolen the sun. Steer the last light with mirrors, hide in the shadow and push the moon in front of the sun.' }, goal: { de: 'Verstehen, wie Spiegel und Linsen Licht lenken und wie Schatten, Mondphasen und Finsternisse entstehen', en: 'Understand how mirrors and lenses steer light and how shadows, moon phases and eclipses come about' } },
+    challengers: [
+      { id: 'light', title: { de: 'Laser-Labyrinth', en: 'Laser Maze' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '5, 10 und 15 Tore in einer Runde', en: '5, 10 and 15 gates in one run' }, short: { de: 'Dreh die Spiegel und lenke den Laser durch leuchtende Kristalle bis ins Tor.', en: 'Turn the mirrors and guide the laser through glowing crystals into the gate.' }, goal: { de: 'Verstehen, wie Spiegel Licht zurückwerfen', en: 'Understand how mirrors reflect light' } },
+    ],
   },
   // Motion and density
   motion: {
