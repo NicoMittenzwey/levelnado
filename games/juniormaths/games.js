@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).juniormaths = {
   // Numbers to 100
   to100: {
-    champion: { id: 'juniormaths-to100', title: { de: 'Zahlen-Hafen', en: 'Number Harbour' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Schiffe in einer Runde', en: '3, 6 and 10 ships in one go' }, short: { de: 'Belade die Schiffe mit Zehnerstangen und Einerwürfeln, bis die Zahl stimmt.', en: 'Load the ships with rods of ten and single cubes until the number is right.' }, goal: { de: 'Zahlen vergleichen, ordnen und in Zehner und Einer zerlegen', en: 'Compare and order numbers and split them into tens and ones' } },
+    champion: { id: 'captainboing', title: { de: 'Käpt’n Boing', en: 'Captain Boing' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3 Schiffe, 6 Schiffe, Riesenkrake', en: '3 ships, 6 ships, giant octopus' }, short: { de: 'Schieß deinen Begleiter mit der Boing-Kanone übers Meer: große Sprünge für Zehner, kleine für Einer. Hol den Schatz zurück!', en: 'Fire your companion across the sea with the boing cannon: big jumps for tens, small ones for ones. Win back the treasure!' }, goal: { de: 'Zahlen vergleichen, ordnen und in Zehner und Einer zerlegen', en: 'Compare and order numbers and split them into tens and ones' } },
+    challengers: [
+      { id: 'juniormaths-to100', title: { de: 'Zahlen-Hafen', en: 'Number Harbour' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Schiffe in einer Runde', en: '3, 6 and 10 ships in one go' }, short: { de: 'Belade die Schiffe mit Zehnerstangen und Einerwürfeln, bis die Zahl stimmt.', en: 'Load the ships with rods of ten and single cubes until the number is right.' }, goal: { de: 'Zahlen vergleichen, ordnen und in Zehner und Einer zerlegen', en: 'Compare and order numbers and split them into tens and ones' } },
+    ],
   },
   // Plus and minus
   plusminus: {
