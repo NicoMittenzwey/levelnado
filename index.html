@@ -120,19 +120,21 @@
 <dialog id="picker" aria-labelledby="aTitle">
   <h2 id="aTitle"></h2>
   <p id="aText"></p>
+  <button id="aSay" class="say" data-l="readAloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="waves" d="M16 9c1.500 1.700 1.500 4.300 0 6M18.700 6.300c3 3.200 3 8.200 0 11.400"/></svg></button>
   <div id="aGames"></div>
   <small id="aAnonymous" data-t="anonymous" hidden></small>
-  <button id="aClose" class="link" data-t="close"></button>
+  <button id="aClose" class="link" data-l="close"><span data-t="close"></span></button>
 </dialog>
 <dialog id="reward" aria-labelledby="lTitle">
   <div id="lStars"></div>
   <h2 id="lTitle"></h2>
   <p id="lPoints"></p>
   <p id="lFree"></p>
+  <div id="lGame"><img id="lImage" alt=""><button id="lSay" class="say" data-l="readAloud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="waves" d="M16 9c1.500 1.700 1.500 4.300 0 6M18.700 6.300c3 3.200 3 8.200 0 11.400"/></svg></button></div>
   <p id="lAsk"></p>
   <div id="lRating"></div>
   <small id="lAnonymous" data-t="anonymous" hidden></small>
-  <button id="lClose" class="thick" data-t="next"></button>
+  <button id="lClose" class="thick" data-l="next"><span data-t="next"></span></button>
 </dialog>
 
 <section id="game" hidden data-l="game">
