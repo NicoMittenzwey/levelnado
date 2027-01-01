@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).biology = {
   // Fish
   fish: {
-    champion: { id: 'fish', title: { de: 'Riff-Taucher', en: 'Reef Diver' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '5, 10 und 15 Riffe in einer Runde', en: '5, 10 and 15 reefs in one run' }, short: { de: 'Steuere deinen Fisch mit der Schwimmblase durch das Riff. Nur ein Loch ist das richtige.', en: 'Steer your fish through the reef with its swim bladder. Only one hole is right.' }, goal: { de: 'Körperbau und Leben der Fische kennen', en: 'Know how fish are built and how they live' } },
+    champion: { id: 'swarmheart', title: { de: 'Schwarmherz', en: 'Swarmheart' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: 'Schwarm gerufen, der Tiefsee entkommen, den Schlund besiegt', en: 'Swarm called, deep sea escaped, the Maw beaten' }, short: { de: 'Ein riesiger Schlund hat das Licht des Riffs verschluckt. Ruf mit deinem Begleiter tausend Fische zusammen und werdet ein einziger Riesenfisch.', en: 'A giant Maw has swallowed the light of the reef. Call a thousand fish together with your companion and become one single giant fish.' }, goal: { de: 'Fische erkennen, ihre Organe und deren Aufgaben kennen', en: 'Recognise fish and know their organs and what they do' } },
+    challengers: [
+      { id: 'fish', title: { de: 'Riff-Taucher', en: 'Reef Diver' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '5, 10 und 15 Riffe in einer Runde', en: '5, 10 and 15 reefs in one run' }, short: { de: 'Steuere deinen Fisch mit der Schwimmblase durch das Riff. Nur ein Loch ist das richtige.', en: 'Steer your fish through the reef with its swim bladder. Only one hole is right.' }, goal: { de: 'Körperbau und Leben der Fische kennen', en: 'Know how fish are built and how they live' } },
+    ],
   },
   // Amphibians and reptiles
   amphibians: {
