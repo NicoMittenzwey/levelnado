@@ -148,7 +148,7 @@ window.Portal = (() => {
     World.flyTo(go, up, () => { document.body.classList.remove('flies'); for (const id of ['head', 'start', 'zoom', 'building', 'foot']) $(id).inert = false; LN.notify(S.welcome(w(W.name))); if (later) { later = false; route(); } });
   }
   let later = false; // the address changed during the flight
-  const drawWorld = () => { $('age').querySelector('b').textContent = w(W.name); $('age').querySelector('small').textContent = S.years(W.age); $('age').setAttribute('aria-label', `${S.worldChanging}: ${w(W.name)}, ${S.years(W.age)}`); $('age').title = S.worldChanging; };
+  const drawWorld = () => { $('age').querySelector('b').textContent = w(W.name); $('age').querySelector('small').textContent = S.years(W.age); $('age').setAttribute('aria-label', `${S.worldChanging}: ${w(W.name)}, ${S.years(W.age)}`); $('age').title = S.worldChanging; $('up').querySelector('i').innerHTML = OVERVIEW_PICTURES[W.id]; $('sEnd').querySelector('i').innerHTML = OVERVIEW_PICTURES.map(W.id); };
   // World picker: four bands on top of each other, the sea at the bottom, outer space at the top
   function drawWorlds() {
     $('wvTitle').textContent = firstChoice ? S.howOld : S.whichWorld; $('wvText').textContent = firstChoice ? S.howOldText : S.whichWorldText; $('wvClose').hidden = firstChoice;
@@ -194,7 +194,7 @@ window.Portal = (() => {
     $('up').onclick = () => location.hash = 'start'; $('shop').onclick = () => location.hash = 'wardrobe'; $('petsOpen').onclick = () => location.hash = 'pets'; $('greeting').onclick = () => { location.hash = 'wardrobe'; setTimeout(() => $('uNameField').focus(), 60); }; $('sEnd').onclick = finish;
     $('rulesOpen').onclick = () => $('rules').showModal(); $('rulesClose').onclick = () => $('rules').close(); $('rulesWith').onclick = () => { $('rules').close(); Transfer.open(); }; $('lClose').onclick = () => $('reward').close(); $('lSay').onclick = () => say('ask'); $('aSay').onclick = () => say('pick'); $('reward').onclose = () => { hush(); const l = last; last = null; if (l) next(l); }; $('aClose').onclick = () => $('picker').close(); $('picker').onclose = () => { choice = null; if (!running) hush(); };
     $('near').onclick = () => World.zoomTo(.75); $('away').onclick = () => World.zoomTo(1.33);
-    if (World.ok) { World.open.change = turnBy; World.open.clickSound = i => { if (i !== current) turnBy(i); else $('go').click(); }; }
+    if (World.ok) { World.open.change = turnBy; World.open.leave = () => location.hash = 'start'; World.open.clickSound = i => { if (i !== current) turnBy(i); else $('go').click(); }; }
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && !$('worlds').hidden && !firstChoice) return location.hash = 'start'; if (running || World.ok && World.travel() || document.querySelector('dialog[open]') || $('start').hidden) return;
       if (e.key === 'Escape' && subject) location.hash = 'start'; if (e.key === '+') World.zoomTo(.8); if (e.key === '-') World.zoomTo(1.25);
