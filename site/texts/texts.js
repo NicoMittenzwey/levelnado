@@ -14,7 +14,7 @@ window.TEXTS = {
     mContent: (s, p) => `${s === 1 ? '1 Stern' : s + ' Sterne'} und ${p} Punkte`, mStays: 'Was du hier schon geschafft oder gekauft hast, bleibt.', mYes: 'Ja, übernehmen', mNo: 'Lieber nicht', mDone: 'Dein Spielstand ist da!', close: 'Schließen',
     // Picker and rating
     anonymous: 'Deine Bewertung wird anonym mitgezählt, ohne deinen Namen.',
-    choose: 'Spiel sie alle und sag uns, wie du sie findest.', allRated: 'Danke! Du hast alle Spiele hier bewertet.', bonus: 'Bonus-Spiel', main: 'Hauptspiel', bonusFree: n => n === 1 ? 'Ein Bonus-Spiel ist jetzt offen!' : 'Zwei Bonus-Spiele sind jetzt offen!', howWasIt: n => `Wie war ${n}?`, ratings: ['Langweilig', 'Ganz gut', 'Mega'], unplayed: 'Noch nicht gespielt',
+    choose: 'Spiel sie alle und sag uns, wie du sie findest.', allRated: 'Danke! Du hast alle Spiele hier bewertet.', bonus: 'Bonus-Spiel', main: 'Hauptspiel', bonusFree: n => n === 1 ? 'Ein Bonus-Spiel ist jetzt offen!' : 'Zwei Bonus-Spiele sind jetzt offen!', readAloud: 'Vorlesen', howWasIt: n => `Wie war ${n}?`, ratings: ['Langweilig', 'Ganz gut', 'Mega'], unplayed: 'Noch nicht gespielt',
     // Wardrobe
     nameAsk: 'Dein Spitzname', nameTip: 'Freiwillig. Denk dir am besten einen aus, er bleibt auf diesem Gerät.', hello: n => `Hallo ${n}!`, helloWho: 'Hallo! Wie heißt du?',
     shop: 'Umkleide', whoAreYou: 'Wer bist du?', go: "Los geht's", done: 'Fertig', skin: 'Haut', hair: 'Haare', hairColor: 'Haarfarbe', hairs: { short: 'Kurz', lang: 'Lang', curls: 'Locken', braid: 'Zöpfe', ponytail: 'Pferdeschwanz', bun: 'Dutt', bob: 'Bob' },
@@ -54,7 +54,7 @@ window.TEXTS = {
     mCode: 'Or type this code there:', mCopy: 'Copy code', mCopied: 'Code copied.', mSubmit: 'Bring progress here', mField: 'Your code', mChecking: 'Continue', mWrong: 'That code is not quite right. Have another close look.', mAsk: 'Use this progress?',
     mContent: (s, p) => `${s === 1 ? '1 star' : s + ' stars'} and ${p} points`, mStays: 'Everything you have already done or bought here stays.', mYes: 'Yes, use it', mNo: 'Better not', mDone: 'Your progress is here!', close: 'Close',
     anonymous: 'Your rating is counted anonymously, without your name.',
-    choose: 'Play them all and tell us how you like them.', allRated: 'Thank you! You have rated every game here.', bonus: 'Bonus game', main: 'Main game', bonusFree: n => n === 1 ? 'A bonus game is now open!' : 'Two bonus games are now open!', howWasIt: n => `How was ${n}?`, ratings: ['Boring', 'Pretty good', 'Awesome'], unplayed: 'Not played yet',
+    choose: 'Play them all and tell us how you like them.', allRated: 'Thank you! You have rated every game here.', bonus: 'Bonus game', main: 'Main game', bonusFree: n => n === 1 ? 'A bonus game is now open!' : 'Two bonus games are now open!', readAloud: 'Read aloud', howWasIt: n => `How was ${n}?`, ratings: ['Boring', 'Pretty good', 'Awesome'], unplayed: 'Not played yet',
     nameAsk: 'Your nickname', nameTip: 'Optional. Best make one up, it stays on this device.', hello: n => `Hello ${n}!`, helloWho: 'Hello! What is your name?',
     shop: 'Wardrobe', whoAreYou: 'Who are you?', go: "Let's go", done: 'Done', skin: 'Skin', hair: 'Hair', hairColor: 'Hair colour', hairs: { short: 'Short', lang: 'Long', curls: 'Curls', braid: 'Pigtails', ponytail: 'Ponytail', bun: 'Bun', bob: 'Bob' },
     buying: n => `Get it for ${n} points`, missingAll: n => `You need ${n} more points`, belongs: 'Yours', bought: n => `${n} is now yours!`,
