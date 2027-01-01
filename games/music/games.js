@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).music = {
   // Voice and singing
   voice: {
-    champion: { id: 'music-voice', title: { de: 'Vogel-Chor', en: 'Bird Choir' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Lieder in einer Runde', en: '3, 6 and 10 songs in one go' }, short: { de: 'Die Vögel singen dir eine Melodie vor. Tippe sie genau so nach.', en: 'The birds sing a tune for you. Tap it back exactly.' }, goal: { de: 'Melodien nachsingen und die eigene Stimme entdecken', en: 'Sing tunes back and discover your voice' } },
+    champion: { id: 'sunsong', title: { de: 'Sonnenlied', en: 'Sunsong' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3 Liedteile, 6 Liedteile, Sonnenvogel geweckt', en: '3 parts of the song, 6 parts, sunbird awake' }, short: { de: 'Der Sonnenvogel schläft, und die Nacht hört nicht auf. Sing sein Lied nach, flieg auf deiner Stimme und weck ihn!', en: 'The sunbird is asleep and the night will not end. Sing its song, fly on your voice and wake it up!' }, goal: { de: 'Hohe und tiefe Töne hören, Melodien nachsingen und die eigene Stimme entdecken', en: 'Hear high and low notes, sing tunes back and discover your voice' } },
+    challengers: [
+      { id: 'music-voice', title: { de: 'Vogel-Chor', en: 'Bird Choir' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Lieder in einer Runde', en: '3, 6 and 10 songs in one go' }, short: { de: 'Die Vögel singen dir eine Melodie vor. Tippe sie genau so nach.', en: 'The birds sing a tune for you. Tap it back exactly.' }, goal: { de: 'Melodien nachsingen und die eigene Stimme entdecken', en: 'Sing tunes back and discover your voice' } },
+    ],
   },
   // Rhythm
   rhythm: {
