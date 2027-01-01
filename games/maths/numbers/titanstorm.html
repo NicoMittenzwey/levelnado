@@ -4739,7 +4739,7 @@ const TEXTS = {
     title: 'Titanensturm', intro: 'Sturmtitanen steigen aus den Wolken. Dein Begleiter wächst zum Riesen. Steig auf!', start: 'Aufsteigen!', act: n => `Titan ${n}`,
     names: { stone: 'Felsfaust', ice: 'Eisbart', thunder: 'Donnerkrone' }, sub: { stone: 'Der Titan aus Stein', ice: 'Der Titan aus Eis', thunder: 'Der König des Sturms' },
     attack: n => `Angriff mit ${n}!`, atLeast: 'Mindestens 3 Kugeln', chain: n => ['', '', '', 'Treffer!', 'Kettenblitz!', 'Mega-Kette!', 'Donnerwetter!', 'TITANENBRECHER!'][Math.min(n, 7)], streak: n => `Serie ${n}`, power: n => `${n}: Sturmkraft!`, powerOn: 'Nächster Angriff doppelt stark!',
-    block: 'Hier abwehren!', roundTo: { 10: 'Runde auf Zehner', 100: 'Runde auf Hunderter', 1000: 'Runde auf Tausender' }, blocked: 'Abgewehrt!', open: 'Das Herz liegt frei!', final: 'Titanenbrecher!', done: n => `${n} ist besiegt!`,
+    block: 'Hier abwehren!', roundTo: { 10: 'Runde auf Zehner', 100: 'Runde auf Hunderter', 1000: 'Runde auf Tausender' }, blocked: 'Abgewehrt!', open: 'Das Herz liegt frei!', task: n => `Zerlege ${n} in Primzahlen!`, final: 'Titanenbrecher!', done: n => `${n} ist besiegt!`,
     skip: 'Überspringen', show: 'Zeig es mir', next: 'Weiter', go: 'Ich probier es', ok: 'Alles klar', skipFilm: 'Weiter',
     L: {
       chain: ['Flieg eine Blitzkette!', p => `Zieh eine Linie durch mindestens drei Zahlenkugeln, die sich berühren. Jede Zahl muss ohne Rest in die nächste passen. ${p} fliegt dann genau diesen Weg.`, '3 passt 2-mal in die 6. Diese Verbindung hält.', '6 passt 4-mal in die 24. Drei Kugeln sind ein Treffer. Längere Ketten treffen viel härter!'],
@@ -4761,7 +4761,7 @@ const TEXTS = {
     title: 'Titan Storm', intro: 'Storm titans are rising from the clouds. Your companion grows into a giant. Climb on!', start: 'Take off!', act: n => `Titan ${n}`,
     names: { stone: 'Rockfist', ice: 'Frostbeard', thunder: 'Thundercrown' }, sub: { stone: 'The titan of stone', ice: 'The titan of ice', thunder: 'The king of the storm' },
     attack: n => `Attack with ${n}!`, atLeast: 'At least 3 orbs', chain: n => ['', '', '', 'Hit!', 'Chain lightning!', 'Mega chain!', 'Thunderstruck!', 'TITAN BREAKER!'][Math.min(n, 7)], streak: n => `Streak ${n}`, power: n => `${n}: storm power!`, powerOn: 'Next attack hits twice as hard!',
-    block: 'Block here!', roundTo: { 10: 'Round to the nearest ten', 100: 'Round to the nearest hundred', 1000: 'Round to the nearest thousand' }, blocked: 'Blocked!', open: 'The heart is open!', final: 'Titan breaker!', done: n => `${n} is beaten!`,
+    block: 'Block here!', roundTo: { 10: 'Round to the nearest ten', 100: 'Round to the nearest hundred', 1000: 'Round to the nearest thousand' }, blocked: 'Blocked!', open: 'The heart is open!', task: n => `Break ${n} into prime numbers!`, final: 'Titan breaker!', done: n => `${n} is beaten!`,
     skip: 'Skip', show: 'Show me', next: 'Next', go: 'Let me try', ok: 'Got it', skipFilm: 'Next',
     L: {
       chain: ['Fly a lightning chain!', p => `Draw a line through at least three number orbs that are next to each other. Every number has to fit into the next one without remainder. ${p} will fly exactly this way.`, '3 fits into 6 two times. This link holds.', '6 fits into 24 four times. Three orbs make a hit. Longer chains hit much harder!'],
@@ -4876,14 +4876,20 @@ function longest(n) { let best = []; const go = (i, way) => { if (way.length > b
 function decoy(used) { // numbers that look as if they would fit
   for (let k = 0; k < 40; k++) { const u = pick([...used, 12]), n = R() < .3 && A.prime ? pick([9, 15, 21, 25, 27, 33, 35, 39, 49, 51, 57, 63, 77, 91]) : R() < .5 ? u * pick(A.times) + pick([-2, -1, 1, 2]) : pick(A.first) * pick(A.times) * pick([1, 1, 2, 3]); if (n > 1 && n <= A.cap && !used.has(n)) return n; } let n = int(4, A.cap); while (used.has(n)) n++; return n;
 }
-function fill(start) { // new numbers for all empty places, always with at least one long chain
-  const free = board.map((o, i) => o ? -1 : i).filter(i => i >= 0); let best = null, value = -1;
-  for (let k = 0; k < 90; k++) {
-    const n = board.map(o => o ? o.n : 0), used = new Set(n.filter(Boolean)); let way = [pick(free)]; for (;;) { const c = AROUND[way[way.length - 1]].filter(j => !n[j] && !way.includes(j)); if (!c.length || way.length >= A.want + (R() < .3 ? 1 : 0)) break; way.push(pick(c)); }
-    let v = pick(A.first), good = true; way.forEach((i, j) => { if (j) v *= pick(A.times); if (v > A.cap || used.has(v)) good = false; else { n[i] = v; used.add(v); } }); if (!good && k < 80) continue; for (const i of free) if (!n[i]) { n[i] = decoy(used); used.add(n[i]); }
-    const l = longest(n).length, w = l < 3 ? 0 : 10 - Math.abs(l - A.want - .4) + R(); if (w > value) { value = w; best = n; } if (l >= A.want && l <= A.want + 1 && k > 12) break;
+const heat = Array(16).fill(0); // where the last chains were: the next one should be somewhere else
+function trios(n) { const all = []; for (let a = 0; a < 16; a++) if (!A.prime || isPrime(n[a])) for (const b of AROUND[a]) if (n[b] > n[a] && n[b] % n[a] === 0) for (const c of AROUND[b]) if (n[c] > n[b] && n[c] % n[b] === 0) all.push([a, b, c]); return all; }
+function fill(start) { // a completely new board, always with at least one long chain
+  let best = null, value = -1e9;
+  for (let k = 0; k < 140; k++) {
+    const n = Array(16).fill(0), used = new Set(), want = A.want + (R() < .3 ? 1 : 0), cool = a => a.slice().sort((p, q) => heat[p] + R() * .8 - heat[q] - R() * .8); let way = [cool([...Array(16).keys()])[0]]; while (way.length < want) { const c = cool(AROUND[way[way.length - 1]].filter(j => !way.includes(j))); if (!c.length) break; way.push(c[0]); }
+    let v = pick(A.first), good = way.length === want; way.forEach((i, j) => { if (j) v *= pick(A.times); if (v > A.cap || used.has(v)) good = false; else { n[i] = v; used.add(v); } }); if (!good && (best || k < 130)) continue; for (let i = 0; i < 16; i++) if (!n[i]) { n[i] = decoy(used); used.add(n[i]); }
+    const l = longest(n).length, three = trios(n), warm = three.reduce((a, w) => a + w.reduce((p, i) => p + heat[i], 0), 0) / (three.length || 1), places = new Set(three.flat()).size, w = (l < 3 ? -50 : -Math.abs(l - A.want - .4) * 2) - warm * 1.5 + Math.min(places, 11) * .25 + R(); if (w > value) { value = w; best = n; }
   }
-  if (start) best = start; free.forEach((i, j) => { const [hx, hy] = World.at('chest'); board[i] = { n: best[i], show: 0, delay: j * .045, sx: hx, sy: hy, p: R() * 6 }; });
+  if (start) best = start; const hot = new Set([...longest(best), ...trios(best).flat()]); for (let i = 0; i < 16; i++) heat[i] = heat[i] * .5 + (hot.has(i) ? 1 : 0);
+  best.forEach((n, i) => { const [hx, hy] = World.at('chest'); board[i] = { n, show: 0, delay: R() * .3, sx: hx, sy: hy, p: R() * 6 }; });
+}
+async function gust() { // the storm blows the old numbers away
+  Sound.whoosh(); await film(.35, f => { for (const o of board) if (o) o.scale = 1 - f * f; }); board = Array(16).fill(null); fill();
 }
 const START = [10, 40, 24, 9, 3, 6, 15, 30, 14, 5, 20, 7, 2, 8, 35, 60];
 
@@ -4940,7 +4946,7 @@ async function attack(way) {
   const dmg = Math.round(k * (k - 1) / 2 * 100 * (1 + Math.min(streak - 1, 5) * .1) * power * (1 + (team[0].level - 1) * .02) * (team.some(p => p.item === 'power') ? 1.15 : 1) / 10) * 10; hit(dmg, hx, hy, k, power); if (streak > 1) pop(t.streak(streak), hx, hy + 44, 20, '#7ff4ff', { life: 1.4 });
   await wait(.16); speed = 1; hero.trail = 0; charged = false; hero.wild = 0; energy += k; const back = [hero.x, hero.y]; hero.pose = 'jump'; await film(.42, f => { const e = ease(f); hero.x = hero.tx = mix(back[0], hero.hx, e); hero.y = hero.ty = mix(back[1], hero.hy, e) - Math.sin(f * Math.PI) * L.hero * .8; hero.rot = calmMotion ? 0 : -f * Math.PI * 2 * hero.face; hero.s = hero.ts = mix(.68, 1, e); }); World.zoom(1); hero.face = 1; home();
   if (hp > 0) for (let i = 0; i < helpers.length; i++) { const h = helpers[i], [x, y] = World.at('chest'), c = el(i + 1); Sound.spear(); h.shot = 1; film(.32, f => { const px = mix(h.x, x, f), py = mix(h.y, y, f) - Math.sin(f * 3.1) * 40; for (let q = 0; q < 2; q++) part({ x: px, y: py, vx: (R() - .5) * 60, vy: (R() - .5) * 60, c, r: 9 + R() * 8, life: .35 }); }).then(() => { h.shot = 0; hit(Math.round(6 + team[i + 1].level) * 10, x, y, 1, 1); }); await wait(.2); }
-  fill(); await wait(.35);
+  way.forEach(i => { heat[i] += 1; }); if (hp > 0) await gust(); await wait(.35);
 }
 function hit(dmg, x, y, k, power) { hp = Math.max(0, hp - dmg); score += dmg; bossBar(); World.hit(.5 + k * .1); if (k > 1) World.pose('hurt'); quake(.25 + k * .1); Sound.boom(.5 + k * .09); if (k > 1) Sound.crack(); if (k >= 4) { blink(1); Sound.thunder(.5); for (let i = 0; i < k - 2; i++) bolt(x + (R() - .5) * W * .4, -20, x + (R() - .5) * 60, y + (R() - .5) * 60, el(0), 1.2, .3 + R() * .2); } ring(x, y, '#ffffff', 60 + k * 16); ring(x, y, el(0), 90 + k * 24, .6); burst(x, y, el(0), 8 + k * 7, 200 + k * 50); shards(x, y, ROCKS[A.kind][1], 5 + k * 4, 200 + k * 45, 1.3); pop('-' + fmt(dmg), x + (R() - .5) * 30, y - 34 - (k < 2 ? R() * 40 : 0), k > 1 ? clamp(22 + k * 5, 24, 56) : 20, power > 1 ? '#ffe14d' : '#fff', { life: 1.5 }); if (k >= 3) pop(t.chain(k), L.tall ? W / 2 : x, L.tall ? L.y - 40 : y - 110, clamp(W * .06, 22, 46), '#ffe98a', { life: 1.5 }); }
 function damageHero(min = 0) { if (shields > 0) { shields--; hud(); ring(hero.x, hero.y, '#3fa9ff', L.hero * 1.5, .7); pop(t.shield, clamp(hero.x, 150, W - 150), hero.y - L.hero, 19, '#9fd4ff', { life: 2 }); return true; } hearts = Math.max(min, hearts - 1); hud(); hero.pose = 'hurt'; Sound.boom(.5); burst(hero.x, hero.y, '#ff4562', 14, 220); return false; }
@@ -4995,7 +5001,8 @@ async function breaker() { // the big moment
 let white = 0, ghost = null;
 function drawHeart() {
   if (!core || core.gone) return; const [x, y] = World.at('heart'); core.beat = Math.max(0, core.beat - .03); g.globalCompositeOperation = 'lighter'; glow(x, y, 80 * core.show * (1 + core.beat), ROCKS[A.kind][3], .6); g.globalCompositeOperation = 'source-over'; if (core.show) text(fmt(core.n), x, y, clamp(L.tall ? W * .13 : H * .12, 38, 84) * core.show * (1 + core.beat * .5), { stroke: '#3a0a30' });
-  if (core.show) { const s = fmt(core.all) + ' = ' + [...core.got, ...(core.n > 1 ? ['?'] : [])].join(' \u00b7 '); text(s, L.mid[0], L.y + L.s * .22, clamp(L.s * .34, 22, 38), { color: '#ffe98a' }); }
+  if (core.show && state !== 'film') { const q = t.task(fmt(core.all)), y = L.y + L.s * (L.tall ? -.2 : -.12), z = clamp((L.tall ? W - 50 : L.s * 4.4) / q.length * 1.55, 15, 25); g.font = `${z}px Dela`; const w = g.measureText(q).width + 30; g.globalAlpha = core.show; g.fillStyle = 'rgba(6,18,44,.82)'; g.beginPath(); g.roundRect(L.mid[0] - w / 2, y - z * .85, w, z * 1.7, 11); g.fill(); text(q, L.mid[0], y, z, { edge: 0 }); g.globalAlpha = 1; }
+  if (core.show) { const s = fmt(core.all) + ' = ' + [...core.got, ...(core.n > 1 ? ['?'] : [])].join(' \u00b7 '); text(s, L.mid[0], L.y + L.s * .28, clamp(L.s * .34, 22, 38), { color: '#ffe98a' }); }
   runes.forEach((q, i) => { q.delay -= .016; if (q.delay < 0) q.show = Math.min(1, q.show + .05); const [a, b] = runeSpot(i), r = L.r, s = out(q.show), k = Math.sin(clock * 2 + i) * 4; if (s < .02) return; g.save(); g.translate(a, b + k); g.scale(s, s); g.drawImage(orbPic(q.bad ? 'bad' : 'rune', r), -r * 1.25, -r * 1.25, r * 2.5, r * 2.5); text('' + q.n, 0, r * .04, r * .95, { stroke: '#2a0a58' }); if (cursor === i) { g.strokeStyle = '#fff'; g.lineWidth = 3; g.setLineDash([7, 6]); g.beginPath(); g.arc(0, 0, r * 1.13, 0, 7); g.stroke(); g.setLineDash([]); } g.restore(); });
   if (core.spear) { const [a, b, w, p] = core.spear; g.save(); g.translate(a, b); g.rotate(w); g.globalCompositeOperation = 'lighter'; glow(0, 0, 50, el(0), 1); lightning(-90, 0, 20, 0, el(0), 1.4); g.restore(); text('' + p, a, b, 34); part({ x: a, y: b, c: el(0), r: 12, life: .4 }); }
 }
@@ -5023,7 +5030,7 @@ async function lessonChain() {
 /* ---------- One round ---------- */
 const skippable = s => new Promise(ok => { const b = $('skipFilm'), end = () => { b.hidden = true; ok(); }; b.textContent = t.skipFilm; b.hidden = false; b.onclick = () => { Sound.tap(); end(); }; wait(s).then(end); });
 async function battle(n) {
-  act = n; A = ACTS[n]; hp = maxHp = A.hp; moves = 0; streak = 0; board = Array(16).fill(null); chain = []; state = 'film'; boardShow = boardTo = 0; Sound.play('battle', 1); World.summon(A.kind); World.rise(0, true); World.calm(0); World.rise(1); World.open(0); layout(); home(); hud();
+  act = n; A = ACTS[n]; hp = maxHp = A.hp; moves = 0; streak = 0; heat.fill(0); board = Array(16).fill(null); chain = []; state = 'film'; boardShow = boardTo = 0; Sound.play('battle', 1); World.summon(A.kind); World.rise(0, true); World.calm(0); World.rise(1); World.open(0); layout(); home(); hud();
   World.zoom(.72, true); Sound.thunder(1); blink(1); quake(.5); setTimeout(() => { if (state === 'film') { Sound.thunder(.8); blink(.8); } }, 900); const roar = wait(1.7).then(() => { World.pose('roar'); Sound.roar(); quake(1.1); blink(1); banner(t.names[A.kind], t.sub[A.kind]); World.zoom(1.35); }); await skippable(4); World.zoom(1); $('hud').classList.remove('off'); bossBar(); Sound.play('battle', 1 + Math.min(1, n + 1)); fill(n === 0 && !seen.chain ? START : null); await wait(.2);
   if (!seen.chain) await lessonChain(); if (A.prime && !seen.prime) { state = 'demo'; boardTo = 1; await wait(.9); await tip(t.L.prime[0], t.L.prime[1](), t.ok, false); seen.prime = 1; save(); }
   while (hp > 0) { await attack(await chainInput()); if (!hearts) return false; if (hp > 0 && ++moves % 3 === 0) { await parry(!seen.parry); if (!hearts) return false; } if (hp < maxHp * .4) Sound.play('battle', 3); }
