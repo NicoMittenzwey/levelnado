@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).juniorenglish = {
   // Me and my family
   me: {
-    champion: { id: 'juniorenglish-me', title: { de: 'Hello, it’s me!', en: 'Hello, it’s me!' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Runden in einer Runde', en: '3, 6 and 10 rounds in one go' }, short: { de: 'Stell dich auf Englisch vor und lerne die Familie kennen.', en: 'Introduce yourself and get to know the family.' }, goal: { de: 'Sich auf Englisch vorstellen und über die Familie reden', en: 'Introduce yourself and talk about your family' } },
+    champion: { id: 'piratefamily', title: { de: 'Pirate Family', en: 'Pirate Family' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '4 gerettet, alle 10 gerettet, Kraken getröstet', en: '4 rescued, all 10 rescued, kraken comforted' }, short: { de: 'Hör auf Ruby, finde ihre Familie mit dem Fernrohr und kommandiere die Kanonen gegen den Riesenkraken!', en: 'Listen to Ruby, find her family with the telescope and command the cannons against the giant kraken!' }, goal: { de: 'Familie, Aussehen und Zahlen auf Englisch verstehen', en: 'Understand family words, looks and numbers in English' } },
+    challengers: [
+      { id: 'juniorenglish-me', title: { de: 'Hello, it’s me!', en: 'Hello, it’s me!' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Runden in einer Runde', en: '3, 6 and 10 rounds in one go' }, short: { de: 'Stell dich auf Englisch vor und lerne die Familie kennen.', en: 'Introduce yourself and get to know the family.' }, goal: { de: 'Sich auf Englisch vorstellen und über die Familie reden', en: 'Introduce yourself and talk about your family' } },
+    ],
   },
   // Body and clothes
   body: {
