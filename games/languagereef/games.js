@@ -2,7 +2,8 @@
 (window.GAMES ??= {}).languagereef = {
   // Rhymes
   rhymes: {
-    champion: { id: 'languagereef-rhymes', title: { de: 'Reim-Fische', en: 'Rhyme Fish' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Bring die Bilder zusammen, die sich reimen.', en: 'Bring the pictures together that rhyme.' }, goal: { de: 'Hören, welche Wörter sich reimen', en: 'Hear which words rhyme' } },
+    champion: { id: 'moonkiss', title: { de: 'Kuss für den Mond', en: 'A Kiss for the Moon' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: 'Wrack geschafft, Strömung geschafft, Mond geküsst', en: 'Shipwreck done, fast current done, moon kissed' }, short: { de: 'Finde Reime, lass die kleine Seeschlange wachsen und bring sie bis zum Mond.', en: 'Find rhymes, make the little sea serpent grow and take it all the way to the moon.' }, goal: { de: 'Hören, welche Wörter sich reimen', en: 'Hear which words rhyme' } },
+    challengers: [{ id: 'languagereef-rhymes', title: { de: 'Reim-Fische', en: 'Rhyme Fish' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Bring die Bilder zusammen, die sich reimen.', en: 'Bring the pictures together that rhyme.' }, goal: { de: 'Hören, welche Wörter sich reimen', en: 'Hear which words rhyme' } }],
   },
   // Clap syllables
   syllables: {
