@@ -61,9 +61,20 @@ window.Portal = (() => {
     } catch (e) {} // will be sent next time
     travel.delete(main);
   }
+  // Kindergarten and primary school rate without reading: big coloured faces, pictures and a recorded voice. In kindergarten there are no words at all.
+  const easy = () => W.age === '4-6' || W.age === '7-9', look = id => { $(id).classList.toggle('easy', easy()); $(id).classList.toggle('wordless', W.age === '4-6'); };
+  // One player for all lines: Safari only lets it speak later if it was started during a tap once, see wakeVoice
+  const voice = new Audio(), say = id => { voice.muted = false; voice.src = `site/sounds/${LN.lang}-${id}.mp3`; voice.play().catch(() => {}); }, hush = () => voice.pause();
+  const wakeVoice = () => { if (!easy()) return; voice.muted = true; voice.src = `site/sounds/${LN.lang}-ask.mp3`; voice.play().then(() => { if (voice.muted) voice.pause(); }).catch(() => {}); };
+  // Bored with half-closed eyes, smiling, thrilled with stars in the eyes
+  const STAR_EYE = x => `<path class="ink" d="m${x} 24 2.700 5.600 6.100.8-4.500 4.300 1.100 6.100-5.400-3-5.400 3 1.100-6.100-4.500-4.300 6.100-.8z"/>`;
+  const BIG_FACE = [
+    '<circle class="skin" cx="40" cy="42" r="32"/><path d="M21 34h14M45 34h14M30 58c6-4 14-4 20 0"/><path class="ink" d="M22 34a6 6 0 0 0 12 0zM46 34a6 6 0 0 0 12 0z"/><path class="zzz" d="M62 4h9l-9 10h9M50 3h6l-6 7h6"/>',
+    '<circle class="skin" cx="40" cy="42" r="32"/><ellipse class="ink" cx="29" cy="36" rx="4" ry="5.500"/><ellipse class="ink" cx="51" cy="36" rx="4" ry="5.500"/><path d="M27 52c6 8 20 8 26 0"/>',
+    `<path class="rays" d="M40 1v6M10 12l5 5M70 12l-5 5M1 40h5M74 40h5"/><circle class="skin" cx="40" cy="42" r="32"/>${STAR_EYE(27)}${STAR_EYE(53)}<path class="ink" d="M21 48h38c-1 13-9 20-19 20s-18-7-19-20z"/><path class="tongue" d="M30 63c4-6 16-6 20 0-6 6-14 6-20 0z"/>`];
   const FACE = ['M8 16.500c1.200-1.700 2.500-2.300 4-2.300s2.800.6 4 2.300', 'M8 15h8', 'M7 13.500c.8 2.700 2.600 4 5 4s4.200-1.300 5-4z'];
   function faces(id, action) {
-    const z = el('div', '', 'faces'); S.ratings.forEach((n, i) => { const b = button('', 'g' + (i + 1), () => { rate(id, i + 1); action(); }); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="${FACE[i]}"/><circle class="eye" cx="8.500" cy="9.500" r="1.400"/><circle class="eye" cx="15.500" cy="9.500" r="1.400"/></svg>`; b.append(el('span', n)); b.setAttribute('aria-pressed', score[id] === i + 1); z.append(b); }); return z;
+    const z = el('div', '', 'faces'); S.ratings.forEach((n, i) => { const b = button('', 'g' + (i + 1), () => { rate(id, i + 1); action(); if (easy()) say('r' + (i + 1)); }); b.innerHTML = easy() ? `<svg viewBox="0 0 80 80" aria-hidden="true">${BIG_FACE[i]}</svg>` : `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="${FACE[i]}"/><circle class="eye" cx="8.500" cy="9.500" r="1.400"/><circle class="eye" cx="15.500" cy="9.500" r="1.400"/></svg>`; b.append(el('span', n)); b.setAttribute('aria-pressed', score[id] === i + 1); z.append(b); }); z.classList.toggle('rated', !!score[id]); return z;
   }
   // Bonus: two random further games as soon as the main game has a star. New ones are only drawn when both are rated and unrated ones exist.
   const bonusIsOpen = (f, t) => hasStars(f, t) > 0 && t.challengers.length > 0;
@@ -73,17 +84,17 @@ window.Portal = (() => {
     const isNew = l.map(g => [score[g.id] ? 1 : 0, Math.random(), g]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, goalGrid).map(x => x[2]); z[k] = isNew.map(g => g.id); store('bonus', z); return isNew;
   }
   let choice = null; // place of the open picker: [subject, topic, games]
-  function choose(f, t) { choice = [f, t, [t.champion, ...bonus(f, t)]]; drawChoice(); if (!$('picker').open) $('picker').showModal(); }
+  function choose(f, t) { choice = [f, t, [t.champion, ...bonus(f, t)]]; look('picker'); drawChoice(); if (!$('picker').open) $('picker').showModal(); if (easy()) say('pick'); }
   function drawChoice() {
     if (!choice) return; const [f, t, l] = choice; $('aTitle').textContent = w(t.name); $('aText').textContent = l.every(g => score[g.id]) ? S.allRated : S.choose;
     $('aGames').replaceChildren(...l.map((g, i) => {
-      const s = read(g.id) || {}, d = el('article'), b = button('', 'start', () => { $('picker').close(); games(f, t, g); }), n = el('div'); b.append(Object.assign(el('img'), { src: g.picture || '', alt: '', hidden: !g.picture }), el('i', i ? S.bonus : S.main), el('b', w(g.title)), el('span', w(g.short)));
+      const s = read(g.id) || {}, d = el('article'), b = button('', 'start', () => { $('picker').close(); games(f, t, g); }), n = el('div'); b.append(Object.assign(el('img'), { src: g.picture || '', alt: '', hidden: !g.picture }), el('i', i ? S.bonus : S.main, i ? 'extra' : ''), el('b', w(g.title)), el('span', w(g.short)));
       n.innerHTML = starsHtml(i ? s.s || 0 : hasStars(f, t)); d.append(b, n, s.g || score[g.id] ? faces(g.id, drawChoice) : el('p', S.unplayed)); return d;
     }));
   }
 
   function games(f, t, g = t.champion) {
-    const k = key(f, t), main = g === t.champion; let since = Date.now(); const reward = { f, t, g, points: 0, stars: 0, free: [], played: false, from: Date.now() };
+    wakeVoice(); const k = key(f, t), main = g === t.champion; let since = Date.now(); const reward = { f, t, g, points: 0, stars: 0, free: [], played: false, from: Date.now() };
     $('sTitle').textContent = w(g.title) + (w(g.from) === PORTAL.name ? '' : ' - ' + S.builtFrom(w(g.from))); $('game').hidden = false; World.pause(true);
     running = { reward, ...LN.launch({ frame: $('frame'), file: g.file, title: w(g.title),
       start: () => { const s = read(g.id) || {}; return { lang: LN.lang, age: W.age, data: s.d ?? null, best: s.b || 0, stars: main ? hasStars(f, t) : s.s || 0, ...characters() }; },
@@ -109,10 +120,10 @@ window.Portal = (() => {
   function finish() {
     if (!running) return; const l = running.reward; running.end(); running = null; $('game').hidden = true; World.pause(false); if (subject) World.state(state(subject), allStars(subject)); signs(); drawStart(); $('go').focus();
     if (l.played || l.stars || Date.now() - l.from > 30000) { l.played = true; store(l.g.id, { ...read(l.g.id), g: 1 }); } if (!l.points && !(l.played && !score[l.g.id])) return next(l);
-    $('toast').classList.remove('there'); last = l; drawReward(); $('reward').showModal(); if (l.points) World.doDance(7);
+    $('toast').classList.remove('there'); last = l; look('reward'); drawReward(); $('reward').showModal(); if (easy()) say('ask'); if (l.points) World.doDance(7);
   }
   function drawReward() {
-    const l = last; if (!l) return; $('lStars').innerHTML = l.stars ? starsHtml(l.stars) : ''; $('lTitle').textContent = l.stars ? S.rewardStar(l.stars) : S.rewardRound; $('lPoints').textContent = l.points ? S.plus(l.points) : '';
+    const l = last; if (!l) return; $('lStars').innerHTML = l.stars ? starsHtml(l.stars) : ''; $('lTitle').textContent = l.stars ? S.rewardStar(l.stars) : S.rewardRound; $('lPoints').textContent = l.points ? easy() ? '+' + l.points : S.plus(l.points) : ''; $('lPoints').setAttribute('aria-label', S.plus(l.points)); $('lImage').src = l.g.picture || ''; $('lImage').hidden = !l.g.picture;
     $('lFree').replaceChildren(...l.free.map(x => el('span', x))); $('lAsk').textContent = S.howWasIt(w(l.g.title)); $('lRating').replaceChildren(faces(l.g.id, drawReward));
   }
   // After a game back to the picker, as long as there is something left to discover
@@ -137,7 +148,7 @@ window.Portal = (() => {
     World.flyTo(go, up, () => { document.body.classList.remove('flies'); for (const id of ['head', 'start', 'zoom', 'building', 'foot']) $(id).inert = false; LN.notify(S.welcome(w(W.name))); if (later) { later = false; route(); } });
   }
   let later = false; // the address changed during the flight
-  const drawWorld = () => { $('age').querySelector('b').textContent = w(W.name); $('age').querySelector('small').textContent = S.years(W.age); $('age').setAttribute('aria-label', `${S.worldChanging}: ${w(W.name)}, ${S.years(W.age)}`); $('age').title = S.worldChanging; };
+  const drawWorld = () => { $('age').querySelector('b').textContent = w(W.name); $('age').querySelector('small').textContent = S.years(W.age); $('age').setAttribute('aria-label', `${S.worldChanging}: ${w(W.name)}, ${S.years(W.age)}`); $('age').title = S.worldChanging; $('up').querySelector('i').innerHTML = OVERVIEW_PICTURES[W.id]; $('sEnd').querySelector('i').innerHTML = OVERVIEW_PICTURES.map(W.id); };
   // World picker: four bands on top of each other, the sea at the bottom, outer space at the top
   function drawWorlds() {
     $('wvTitle').textContent = firstChoice ? S.howOld : S.whichWorld; $('wvText').textContent = firstChoice ? S.howOldText : S.whichWorldText; $('wvClose').hidden = firstChoice;
@@ -181,9 +192,9 @@ window.Portal = (() => {
     };
     $('age').onclick = () => location.hash = 'worlds'; $('wvClose').onclick = () => location.hash = 'start';
     $('up').onclick = () => location.hash = 'start'; $('shop').onclick = () => location.hash = 'wardrobe'; $('petsOpen').onclick = () => location.hash = 'pets'; $('greeting').onclick = () => { location.hash = 'wardrobe'; setTimeout(() => $('uNameField').focus(), 60); }; $('sEnd').onclick = finish;
-    $('rulesOpen').onclick = () => $('rules').showModal(); $('rulesClose').onclick = () => $('rules').close(); $('rulesWith').onclick = () => { $('rules').close(); Transfer.open(); }; $('lClose').onclick = () => $('reward').close(); $('reward').onclose = () => { const l = last; last = null; if (l) next(l); }; $('aClose').onclick = () => $('picker').close(); $('picker').onclose = () => choice = null;
+    $('rulesOpen').onclick = () => $('rules').showModal(); $('rulesClose').onclick = () => $('rules').close(); $('rulesWith').onclick = () => { $('rules').close(); Transfer.open(); }; $('lClose').onclick = () => $('reward').close(); $('lSay').onclick = () => say('ask'); $('aSay').onclick = () => say('pick'); $('reward').onclose = () => { hush(); const l = last; last = null; if (l) next(l); }; $('aClose').onclick = () => $('picker').close(); $('picker').onclose = () => { choice = null; if (!running) hush(); };
     $('near').onclick = () => World.zoomTo(.75); $('away').onclick = () => World.zoomTo(1.33);
-    if (World.ok) { World.open.change = turnBy; World.open.clickSound = i => { if (i !== current) turnBy(i); else $('go').click(); }; }
+    if (World.ok) { World.open.change = turnBy; World.open.leave = () => location.hash = 'start'; World.open.clickSound = i => { if (i !== current) turnBy(i); else $('go').click(); }; }
     addEventListener('keydown', e => {
       if (e.key === 'Escape' && !$('worlds').hidden && !firstChoice) return location.hash = 'start'; if (running || World.ok && World.travel() || document.querySelector('dialog[open]') || $('start').hidden) return;
       if (e.key === 'Escape' && subject) location.hash = 'start'; if (e.key === '+') World.zoomTo(.8); if (e.key === '-') World.zoomTo(1.25);

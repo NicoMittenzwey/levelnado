@@ -61,8 +61,8 @@ dialog ol{padding-left:1.3em;margin:18px 0}dialog li{margin:12px 0}dialog b{font
 dialog .thick{margin:24px 0 7px}
 
 #game{position:fixed;inset:0;z-index:9;background:var(--deep);display:flex;flex-direction:column}
-#strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px}
-#strip b{font:400 18px var(--title)}#strip .ok{background:#ffffff24}
+#strip{display:flex;align-items:center;gap:14px;padding:6px 14px 8px}
+#strip b{font:400 18px var(--title)}
 #frame{flex:1;min-height:0}#frame iframe{width:100%;height:100%;border:0;display:block}
 #toast{position:fixed;z-index:20;left:50%;bottom:26px;transform:translate(-50%,200%);background:#fff;color:var(--ink);font-weight:750;padding:14px 22px;border-radius:var(--round);transition:transform .25s;width:max-content;max-width:calc(100vw - 32px)}
 #toast.there{transform:translate(-50%,0)}
@@ -77,12 +77,12 @@ dialog .thick{margin:24px 0 7px}
 
 select.ok{font:inherit;font-weight:750;color:#fff;border:0;min-height:44px;appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;background-size:12px}
 select.ok option{background:#fff;color:#10202e}
-@media(max-width:760px){#head{gap:8px;padding-inline:14px}#age{margin:0;padding:0;width:44px;height:44px;justify-content:center;background:color-mix(in srgb,var(--deep) 82%,transparent)}#age span{display:none}#up:not([hidden])+#age{display:none}#brand{margin-right:auto;font-size:18px}#head .ok{font-size:15px;padding-left:13px}#rulesOpen{padding-right:13px}select.ok{padding-right:30px;background-position:right 11px center}}
+@media(max-width:760px){#head{gap:8px;padding-inline:14px}#age{margin:0;padding:0;width:44px;height:44px;justify-content:center;background:color-mix(in srgb,var(--deep) 82%,transparent)}#age span{display:none}#brand{margin-right:auto;font-size:18px}#head .ok{font-size:15px;padding-left:13px}#rulesOpen{padding-right:13px}select.ok{padding-right:30px;background-position:right 11px center}}
 @media(max-width:760px){#rulesOpen{width:44px;padding:0;flex:none}#rulesOpen span{display:none}#rulesOpen::before{content:"?";font:400 20px var(--title)}}
 
 #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .28s}#fade.there{opacity:1}
 @media(min-width:761px){#islands{flex-wrap:wrap;justify-content:center;max-width:1000px}}
-@media(max-width:760px){#up{position:absolute;top:66px;left:14px}#head:has(#up:not([hidden]))~#start #title{padding-top:104px}}
+@media(max-width:760px){#head:has(#up:not([hidden]))~#start #title{padding-top:104px}}
 
 #signs button{position:absolute;left:0;top:0;visibility:hidden;pointer-events:auto;white-space:nowrap;background:color-mix(in srgb,var(--deep) 88%,transparent);font-weight:750;font-size:15px;padding:4px 14px;border-radius:12px}
 #signs button:hover{background:var(--deep)}
@@ -181,6 +181,27 @@ select.ok option{background:#fff;color:#10202e}
 @media(max-width:760px){#aGames{grid-template-columns:minmax(0,1fr);gap:22px}#aGames .start{display:grid;grid-template-columns:116px minmax(0,1fr);gap:0 14px;padding:0 12px 0 0}#aGames img{height:100%;min-height:116px;aspect-ratio:auto;margin:0;grid-row:1/4}#aGames .start>:not(img){margin:0}#aGames i{padding-top:10px}#aGames .start span{padding-bottom:12px;font-size:14px}#aGames article>p{min-height:0}#aGames b{font-size:20px}}
 #lAnonymous,#aAnonymous{display:block;margin-top:14px;font-size:14px;color:#41566a}#lAnonymous[hidden],#aAnonymous[hidden]{display:none}
 
+/* Rating without reading (kindergarten and primary school): big coloured faces, pictures, a voice. "wordless" = kindergarten, words are only there for screen readers */
+.say,#lImage{display:none}#lClose span,#aClose span{pointer-events:none}
+.easy .say{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#1f8fe0;box-shadow:0 5px 0 #145f98}.say svg{width:34px;height:34px;fill:#fff}.say .waves{fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round}.say:active{transform:translateY(4px);box-shadow:0 1px 0 #145f98}
+.easy .faces{gap:clamp(4px,2vw,16px)}.easy .faces button{flex:1;width:auto;max-width:150px;padding:6px 4px;border-radius:24px;font-size:17px;transition:opacity .2s,transform .2s}.easy .faces svg,#lRating .easy svg{width:100%;height:auto;overflow:visible;fill:none}
+.easy .faces path{stroke:#10202e;stroke-width:4;fill:none}.easy .faces .ink{fill:#10202e;stroke:none}.easy .faces .tongue{fill:#ff6f7d;stroke:none}.easy .faces .rays{stroke:#ffb800;stroke-width:5}.easy .faces .zzz{stroke:#4f7fc0;stroke-width:3}
+.easy .faces .g1 .skin{fill:#9cc3f2}.easy .faces .g2 .skin{fill:#ffd02e}.easy .faces .g3 .skin{fill:#5fdc84}.easy .faces.rated button{opacity:.4;transform:scale(.8)}.easy .faces.rated [aria-pressed=true]{opacity:1;transform:none;background:#e8f1f6;box-shadow:inset 0 0 0 4px #1f8fe0}.easy .faces [aria-pressed=true] svg{animation:hop .5s ease-out}
+@keyframes hop{30%{transform:translateY(-16px) scale(1.08)}60%{transform:none}80%{transform:translateY(-5px)}}
+#reward.easy{padding:24px clamp(14px,4vw,32px) 20px}#reward.easy #lRating .faces button{width:auto;font-size:17px}#reward.easy #lRating .faces svg{width:100%;height:auto}
+.easy #lGame{position:relative;width:min(240px,60vw);margin:14px auto 18px}.easy #lImage:not([hidden]){display:block;width:100%;aspect-ratio:8/5;object-fit:cover;border-radius:20px}.easy #lSay{position:absolute;right:-22px;bottom:-14px}.easy #lImage[hidden]+#lSay{position:static;margin:auto}
+.easy #lFree,.easy #lAsk{display:none}.easy #lPoints:not(:empty)::before{content:"";display:inline-block;width:26px;height:26px;margin-right:8px;vertical-align:-3px;border-radius:50%;background:#ffc21f;box-shadow:inset 0 0 0 4px #e09a00}
+.easy #lClose{display:grid;place-items:center;width:110px;height:64px;padding:0;margin:16px auto 7px;background:#2fbf62;box-shadow:0 6px 0 #1b8541}#lClose::before{content:none}.easy #lClose span{display:none}.easy #lClose::before{content:"";width:34px;height:34px;background:#fff;clip-path:polygon(0 32%,50% 32%,50% 0,100% 50%,50% 100%,50% 68%,0 68%)}.easy:has(#lRating .rated) #lClose{animation:nudge 1.100s ease-in-out infinite}
+@keyframes nudge{50%{transform:scale(1.1)}}
+.easy #aSay{margin:10px auto 0}.easy #aText,.easy #aGames .start span,.easy #aGames article>p{display:none}.easy #aGames .start{flex:none}
+.easy #aGames .start::after{content:"";position:absolute;right:10px;top:10px;width:52px;height:52px;border-radius:50%;background:#2fbf62 linear-gradient(#fff,#fff) 0 0/0 no-repeat;box-shadow:0 4px 0 #1b8541}.easy #aGames .start::before{content:"";position:absolute;z-index:1;right:24px;top:24px;width:22px;height:24px;background:#fff;clip-path:polygon(14% 0,100% 50%,14% 100%)}
+.easy #aClose{width:56px;height:56px;padding:0;border-radius:50%;background:#e8f1f6;position:relative}.easy #aClose span{display:none}.easy #aClose::before,.easy #aClose::after{content:"";position:absolute;left:14px;right:14px;top:25px;height:6px;border-radius:3px;background:var(--ink);rotate:45deg}.easy #aClose::after{rotate:-45deg}
+.wordless :is(#lTitle,#aTitle,.faces span,#aGames .start :not(img)){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.wordless #aGames .start{padding:0}.wordless #aGames img{margin:0}
+@media(max-width:760px){.easy #aGames .start{display:block;padding:0 0 12px}.easy #aGames img{height:auto;min-height:0;aspect-ratio:2}.easy #aGames .start>:not(img){margin-inline:16px}.easy #aGames b{display:block}.wordless #aGames .start{padding:0}}
+@media(max-height:560px){#reward.easy{padding:6px 24px}#reward.easy .stars{margin-top:0}#reward.easy .stars svg{width:38px;height:38px;transform:none}#reward.easy :is(#lTitle,#lImage){display:none}#reward.easy #lPoints{margin:0;font-size:20px}#reward.easy #lGame{margin:4px auto}#reward.easy #lSay{position:static;margin:auto}#reward.easy .faces button{max-width:92px}#reward.easy #lAnonymous{margin-top:4px}#reward.easy #lClose{height:48px;margin-top:6px}}
+@media(max-height:560px) and (min-width:560px){.easy #aGames{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.easy .faces svg,.easy #lClose{animation:none!important}}
+
 /* Footer with legal notice and privacy policy, in every view */
 #foot{position:fixed;inset:auto 0 0;height:32px;z-index:10;display:flex;justify-content:center;gap:8px;background:var(--deep)}#foot a{color:#fff;font-size:13px;font-weight:650;line-height:32px;padding:0 14px;text-decoration:none}#foot a:hover{text-decoration:underline}#foot a:focus-visible{outline:3px solid #fff;outline-offset:-3px}
 #start,#wardrobe,#workshop,#game{bottom:32px}#zoom,#building{margin-bottom:32px}#toast{bottom:46px}#toast:not(.there){transform:translate(-50%,calc(100% + 60px))}
@@ -208,3 +229,22 @@ select.ok option{background:#fff;color:#10202e}
 @media(min-width:761px){#wvHead h1{font-size:clamp(26px,2.8vw,38px)}}
 @media(max-height:560px){#islands{flex-wrap:nowrap;justify-content:flex-start}#wvList{grid-template-rows:repeat(4,minmax(100px,1fr))}#wvList b{font-size:30px}}
 #language{flex:none}
+
+/* Way back from a map to the overview: a big picture of the overview that works without reading. Pictures: overview-pictures.js */
+#up{--size:76px;position:absolute;top:66px;left:max(20px,2.5vw);display:grid;justify-items:center;padding:0;background:none;font:750 14px/1.2 var(--text)}
+#up i{display:block;width:var(--size);height:var(--size);overflow:hidden;border:4px solid #fff;border-radius:calc(var(--round)*1.25);background:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--deep) 55%,#fff),0 10px 22px #0004;transition:transform .09s,box-shadow .09s}#up i svg{display:block;width:100%;height:100%}
+#up .return{position:absolute;left:-6px;top:calc(var(--size)*.58);width:calc(var(--size)*.5);height:calc(var(--size)*.5);padding:calc(var(--size)*.09);border:3px solid #fff;border-radius:50%;background:var(--button);fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#up span{margin-top:13px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--deep) 84%,transparent)}
+#up:hover i{filter:brightness(1.07)}#up:active i{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--deep) 55%,#fff)}
+[data-age="4-6"] #up{--size:100px}[data-age="7-9"] #up{--size:88px}[data-age="4-6"] #up i{border-radius:50%}
+/* For the youngest it waves now and then */
+[data-age="4-6"] #up .return{animation:wave 9s 2s infinite}@keyframes wave{0%,8%,100%{transform:none}2%,6%{transform:translateX(-7px) scale(1.14)}4%{transform:translateX(3px)}}
+@media(max-width:760px){#up{left:14px}#up:not([hidden])+#age{display:none}body:not([data-age="4-6"]) #up{--size:70px}[data-age="4-6"] #up{--size:88px}}
+@media(max-height:560px){#up{top:60px;--size:64px!important}#up span{display:none}}
+/* Leaving a game: the same kind of button, with the map as its picture */
+#sEnd{--size:48px;position:relative;flex:none;display:flex;align-items:center;gap:10px;padding:0 0 0 12px;background:none;font-weight:750}
+#sEnd i{display:block;width:calc(var(--size)*1.25);height:var(--size);overflow:hidden;border:3px solid #fff;border-radius:var(--round)}#sEnd i svg{display:block;width:100%;height:100%}
+#sEnd svg{flex:none}#sEnd .return{position:absolute;left:0;top:calc(var(--size)*.24);width:calc(var(--size)*.54);height:calc(var(--size)*.54);padding:calc(var(--size)*.09);border:3px solid #fff;border-radius:50%;background:var(--button);fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#sEnd:hover i{filter:brightness(1.07)}#sEnd:active{transform:translateY(2px)}[data-age="4-6"] #sEnd{--size:62px}[data-age="7-9"] #sEnd{--size:54px}
+@media(max-width:760px){#sEnd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-height:560px){#sEnd{--size:44px!important}#strip{padding-block:3px}}
