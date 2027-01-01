@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).art = {
   // Colour wheel
   colorwheel: {
-    champion: { id: 'art-colorwheel', title: { de: 'Farben-Labor', en: 'Colour Lab' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Farben in einer Runde', en: '3, 6 and 10 colours in one go' }, short: { de: 'Mische aus wenigen Farbtöpfen genau die Farbe, die gesucht ist.', en: 'Mix exactly the colour you need from just a few paint pots.' }, goal: { de: 'Farben mischen und ihre Wirkung entdecken', en: 'Mix colours and discover their effect' } },
+    champion: { id: 'colorwave', title: { de: 'Farbwelle', en: 'Colour Wave' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3 Kleckse, 6 Kleckse, Krakel leuchtet', en: '3 splats, 6 splats, Krakel glows' }, short: { de: 'Surfe auf flüssiger Farbe durch riesige Bilder, mische Farben und mach den schwarzen Riesenkraken bunt!', en: 'Surf on liquid paint through giant paintings, mix colours and make the black giant octopus colourful!' }, goal: { de: 'Farben mischen, aufhellen, abdunkeln und den Farbkreis bauen', en: 'Mix, lighten and darken colours and build the colour wheel' } },
+    challengers: [
+      { id: 'art-colorwheel', title: { de: 'Farben-Labor', en: 'Colour Lab' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Farben in einer Runde', en: '3, 6 and 10 colours in one go' }, short: { de: 'Mische aus wenigen Farbtöpfen genau die Farbe, die gesucht ist.', en: 'Mix exactly the colour you need from just a few paint pots.' }, goal: { de: 'Farben mischen und ihre Wirkung entdecken', en: 'Mix colours and discover their effect' } },
+    ],
   },
   // Paint and draw
   pictures: {

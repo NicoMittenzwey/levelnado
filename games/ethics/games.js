@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).ethics = {
   // I am me
   me: {
-    champion: { id: 'ethics-me', title: { de: 'Gefühls-Kompass', en: 'Feelings Compass' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Runden in einer Runde', en: '3, 6 and 10 rounds in one go' }, short: { de: 'Finde heraus, wie sich jemand fühlt und was dann helfen kann.', en: 'Find out how someone feels and what can help.' }, goal: { de: 'Eigene Gefühle, Stärken und Wünsche kennen', en: 'Know your own feelings, strengths and wishes' } },
+    champion: { id: 'bigfeelings', title: { de: 'Riesengefühle', en: 'Big Feelings' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '2 Riesen geholfen, 4 Riesen geholfen, Gefühlstornado geschafft', en: 'Help 2 giants, help 4 giants, calm the feelings tornado' }, short: { de: 'Vier Riesen, vier riesige Gefühle! Finde mit der Zaubermaske heraus, was sie fühlen, und hilf ihnen.', en: 'Four giants, four very big feelings! Use the magic mask to find out how they feel, then help them.' }, goal: { de: 'Gefühle im Gesicht erkennen und wissen, was bei Wut, Angst und Traurigkeit hilft', en: 'Read feelings in faces and know what helps with anger, fear and sadness' } },
+    challengers: [
+      { id: 'ethics-me', title: { de: 'Gefühls-Kompass', en: 'Feelings Compass' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Runden in einer Runde', en: '3, 6 and 10 rounds in one go' }, short: { de: 'Finde heraus, wie sich jemand fühlt und was dann helfen kann.', en: 'Find out how someone feels and what can help.' }, goal: { de: 'Eigene Gefühle, Stärken und Wünsche kennen', en: 'Know your own feelings, strengths and wishes' } },
+    ],
   },
   // Friendship and arguments
   friendship: {

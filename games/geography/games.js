@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).geography = {
   // Planet Earth
   earth: {
-    champion: { id: 'earth', title: { de: 'Erd-Dreher', en: 'Earth Spinner' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '5, 10 und 15 Städte in einer Runde', en: '5, 10 and 15 cities in one run' }, short: { de: 'Dreh die Erde unter der Sonne, bis in Tokio Mittag oder in New York Mitternacht ist.', en: 'Spin the Earth under the sun until it is noon in Tokyo or midnight in New York.' }, goal: { de: 'Verstehen, wie Tag, Nacht und Uhrzeiten entstehen', en: 'Understand what makes day, night and time zones' } },
+    champion: { id: 'standstill', title: { de: 'Stillstand', en: 'Standstill' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: 'Sieben Kontinente entzündet, fünf Ozeane befreit, die Erde dreht sich wieder', en: 'Seven continents lit, five oceans freed, the Earth is turning again' }, short: { de: 'Ein riesiger Krake hält die Erde fest. Flieg um die ganze Welt, entzünde die Kontinente und bring die Erde wieder zum Drehen.', en: 'A giant kraken is holding on to the Earth. Fly around the whole world, light up the continents and get the Earth turning again.' }, goal: { de: 'Kontinente, Ozeane und Himmelsrichtungen kennen und verstehen, wie Tag und Nacht entstehen', en: 'Know the continents, oceans and compass directions and understand what makes day and night' } },
+    challengers: [
+      { id: 'earth', title: { de: 'Erd-Dreher', en: 'Earth Spinner' }, from: 'Levelnado', ai: 'Claude', stage: '10-12', languages: ['de', 'en'], stars: { de: '5, 10 und 15 Städte in einer Runde', en: '5, 10 and 15 cities in one run' }, short: { de: 'Dreh die Erde unter der Sonne, bis in Tokio Mittag oder in New York Mitternacht ist.', en: 'Spin the Earth under the sun until it is noon in Tokyo or midnight in New York.' }, goal: { de: 'Verstehen, wie Tag, Nacht und Uhrzeiten entstehen', en: 'Understand what makes day, night and time zones' } },
+    ],
   },
   // Discover Germany
   germany: {

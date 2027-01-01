@@ -2,7 +2,10 @@
 (window.GAMES ??= {}).juniorscience = {
   // My body
   healthy: {
-    champion: { id: 'juniorscience-healthy', title: { de: 'Körper-Werkstatt', en: 'Body Workshop' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Aufgaben in einer Runde', en: '3, 6 and 10 tasks in one go' }, short: { de: 'Finde heraus, mit welchem Sinn du etwas merkst und was deinem Körper guttut.', en: 'Find out which sense you use and what is good for your body.' }, goal: { de: 'Sinne, Atmung und Ernährung verstehen und gesund bleiben', en: 'Understand senses, breathing and food and stay healthy' } },
+    champion: { id: 'insidegiant', title: { de: 'Riesenreise', en: 'Inside the Giant' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: 'Herz schlägt, König Rotz besiegt, Riese wach', en: 'Heart beats, King Snot beaten, giant awake' }, short: { de: 'Schrumpfe, flieg durch den Körper des Riesen Rumbo und wecke ihn auf.', en: 'Shrink, fly through the body of Rumbo the giant and wake him up.' }, goal: { de: 'Sinne, Atmung, Herz und Ernährung verstehen und gesund bleiben', en: 'Understand senses, breathing, the heart and food and stay healthy' } },
+    challengers: [
+      { id: 'juniorscience-healthy', title: { de: 'Körper-Werkstatt', en: 'Body Workshop' }, from: 'Levelnado', ai: 'Claude', stage: '7-9', languages: ['de', 'en'], stars: { de: '3, 6 und 10 Aufgaben in einer Runde', en: '3, 6 and 10 tasks in one go' }, short: { de: 'Finde heraus, mit welchem Sinn du etwas merkst und was deinem Körper guttut.', en: 'Find out which sense you use and what is good for your body.' }, goal: { de: 'Sinne, Atmung und Ernährung verstehen und gesund bleiben', en: 'Understand senses, breathing and food and stay healthy' } },
+    ],
   },
   // Trees and seasons
   seasons: {
