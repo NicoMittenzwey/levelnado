@@ -137,7 +137,7 @@ window.Portal = (() => {
     World.flyTo(go, up, () => { document.body.classList.remove('flies'); for (const id of ['head', 'start', 'zoom', 'building', 'foot']) $(id).inert = false; LN.notify(S.welcome(w(W.name))); if (later) { later = false; route(); } });
   }
   let later = false; // the address changed during the flight
-  const drawWorld = () => { $('age').querySelector('b').textContent = w(W.name); $('age').querySelector('small').textContent = S.years(W.age); $('age').setAttribute('aria-label', `${S.worldChanging}: ${w(W.name)}, ${S.years(W.age)}`); $('age').title = S.worldChanging; $('up').querySelector('i').innerHTML = OVERVIEW_PICTURES[W.id]; };
+  const drawWorld = () => { $('age').querySelector('b').textContent = w(W.name); $('age').querySelector('small').textContent = S.years(W.age); $('age').setAttribute('aria-label', `${S.worldChanging}: ${w(W.name)}, ${S.years(W.age)}`); $('age').title = S.worldChanging; $('up').querySelector('i').innerHTML = OVERVIEW_PICTURES[W.id]; $('sEnd').querySelector('i').innerHTML = OVERVIEW_PICTURES.map(W.id); };
   // World picker: four bands on top of each other, the sea at the bottom, outer space at the top
   function drawWorlds() {
     $('wvTitle').textContent = firstChoice ? S.howOld : S.whichWorld; $('wvText').textContent = firstChoice ? S.howOldText : S.whichWorldText; $('wvClose').hidden = firstChoice;

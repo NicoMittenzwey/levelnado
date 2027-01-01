@@ -61,8 +61,8 @@ dialog ol{padding-left:1.3em;margin:18px 0}dialog li{margin:12px 0}dialog b{font
 dialog .thick{margin:24px 0 7px}
 
 #game{position:fixed;inset:0;z-index:9;background:var(--deep);display:flex;flex-direction:column}
-#strip{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px}
-#strip b{font:400 18px var(--title)}#strip .ok{background:#ffffff24}
+#strip{display:flex;align-items:center;gap:14px;padding:6px 14px 8px}
+#strip b{font:400 18px var(--title)}
 #frame{flex:1;min-height:0}#frame iframe{width:100%;height:100%;border:0;display:block}
 #toast{position:fixed;z-index:20;left:50%;bottom:26px;transform:translate(-50%,200%);background:#fff;color:var(--ink);font-weight:750;padding:14px 22px;border-radius:var(--round);transition:transform .25s;width:max-content;max-width:calc(100vw - 32px)}
 #toast.there{transform:translate(-50%,0)}
@@ -220,3 +220,10 @@ select.ok option{background:#fff;color:#10202e}
 [data-age="4-6"] #up .return{animation:wave 9s 2s infinite}@keyframes wave{0%,8%,100%{transform:none}2%,6%{transform:translateX(-7px) scale(1.14)}4%{transform:translateX(3px)}}
 @media(max-width:760px){#up{left:14px}#up:not([hidden])+#age{display:none}body:not([data-age="4-6"]) #up{--size:70px}[data-age="4-6"] #up{--size:88px}}
 @media(max-height:560px){#up{top:60px;--size:64px!important}#up span{display:none}}
+/* Leaving a game: the same kind of button, with the map as its picture */
+#sEnd{--size:48px;position:relative;flex:none;display:flex;align-items:center;gap:10px;padding:0 0 0 12px;background:none;font-weight:750}
+#sEnd i{display:block;width:calc(var(--size)*1.25);height:var(--size);overflow:hidden;border:3px solid #fff;border-radius:var(--round)}#sEnd i svg{display:block;width:100%;height:100%}
+#sEnd svg{flex:none}#sEnd .return{position:absolute;left:0;top:calc(var(--size)*.24);width:calc(var(--size)*.54);height:calc(var(--size)*.54);padding:calc(var(--size)*.09);border:3px solid #fff;border-radius:50%;background:var(--button);fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#sEnd:hover i{filter:brightness(1.07)}#sEnd:active{transform:translateY(2px)}[data-age="4-6"] #sEnd{--size:62px}[data-age="7-9"] #sEnd{--size:54px}
+@media(max-width:760px){#sEnd span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media(max-height:560px){#sEnd{--size:44px!important}#strip{padding-block:3px}}
