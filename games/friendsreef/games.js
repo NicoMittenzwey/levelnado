@@ -2,7 +2,8 @@
 (window.GAMES ??= {}).friendsreef = {
   // Feelings
   feelings: {
-    champion: { id: 'friendsreef-feelings', title: { de: 'Gefühle-Fische', en: 'Feeling Fish' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Finde heraus, wie sich jemand fühlt.', en: 'Find out how someone feels.' }, goal: { de: 'Erkennen, wie es mir und anderen geht', en: 'Recognise how I and others feel' } },
+    champion: { id: 'heartboat', title: { de: 'Das Herzboot', en: 'The Heart Boat' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2 Freunde, 4 Freunde und der Seedrache', en: '2 friends, 4 friends and the sea dragon' }, short: { de: 'Tauche mit dem Herzboot, hör Freunden zu und tröste den großen Seedrachen.', en: 'Dive in the heart boat, listen to friends and comfort the great sea dragon.' }, goal: { de: 'Traurig, ängstlich, wütend oder allein: Gefühle erkennen und helfen', en: 'Sad, scared, angry or lonely: recognise feelings and help' } },
+    challengers: [{ id: 'friendsreef-feelings', title: { de: 'Gefühle-Fische', en: 'Feeling Fish' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Finde heraus, wie sich jemand fühlt.', en: 'Find out how someone feels.' }, goal: { de: 'Erkennen, wie es mir und anderen geht', en: 'Recognise how I and others feel' } }],
   },
   // Family
   family: {

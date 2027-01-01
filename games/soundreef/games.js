@@ -2,7 +2,8 @@
 (window.GAMES ??= {}).soundreef = {
   // Mix colours
   colors: {
-    champion: { id: 'soundreef-colors', title: { de: 'Farben-Mixer', en: 'Colour Mixer' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Mische zwei Farben und mal den Fisch damit an.', en: 'Mix two colours and paint the fish.' }, goal: { de: 'Farben kennen und neue Farben mischen', en: 'Know colours and mix new ones' } },
+    champion: { id: 'colorparade', title: { de: 'Die große Farbenparade', en: 'The Grand Colour Parade' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2 Tiere, 4 Tiere und die Riesenschnecke', en: '2 animals, 4 animals and the giant snail' }, short: { de: 'Mische freche Farbkleckse, mal die grauen Tiere an und wecke die Riesenschnecke.', en: 'Mix cheeky paint blobs, paint the grey animals and wake the giant snail.' }, goal: { de: 'Farben kennen und aus zwei Farben eine neue mischen', en: 'Know colours and mix two of them into a new one' } },
+    challengers: [{ id: 'soundreef-colors', title: { de: 'Farben-Mixer', en: 'Colour Mixer' }, from: 'Levelnado', ai: 'Claude', stage: '4-6', languages: ['de', 'en'], stars: { de: '2, 4 und 6 Runden', en: '2, 4 and 6 rounds' }, short: { de: 'Mische zwei Farben und mal den Fisch damit an.', en: 'Mix two colours and paint the fish.' }, goal: { de: 'Farben kennen und neue Farben mischen', en: 'Know colours and mix new ones' } }],
   },
   // Paint and craft
   painting: {
