@@ -383,7 +383,7 @@ window.World = (() => {
     const pebble = kr.net(); pebble.castShadow = false; group.add(pebble);
     return { group, parts, r };
   }
-  function switchToRing(name, entries, i, instantly) {
+  function switchToRing(name, entries, i, instantly) { if (targetReach > 1.8) targetReach = 1.2; // a far zoomed-out map would leave tiny islands
     if (ring) ring.visible = false;
     const isNew = rings[name] ??= constructRing(entries, RADIUS[kind]);
     if (!isNew.group.parent) scene.add(isNew.group);
@@ -582,12 +582,18 @@ window.World = (() => {
   requestAnimationFrame(picture);
 
   const zoomTo = f => { const [a, b] = LIMIT(); targetReach = Math.max(a, Math.min(b, targetReach * f)); }, finger = new Map(); let span = 0;
+  // Zooming out further on a map that is already as small as it gets leads back to the overview. Only a new gesture counts, so that nobody leaves by swinging too far
+  const atEnd = () => !!map && targetReach >= LIMIT()[1] - .01, leave = () => { targetReach = 1.2; open.leave?.(); }; let fromEnd = false, farther = 1, lastWheel = -1e9, wheelRests = false;
+  const zoomStep = f => { if (f > 1 && atEnd()) leave(); else zoomTo(f); };
   const distance = () => { const [a, b] = [...finger.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-  canvas.addEventListener('wheel', e => { e.preventDefault(); zoomTo(Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .003)); }, { passive: false });
-  canvas.addEventListener('pointerdown', e => { finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.setPointerCapture(e.pointerId); if (finger.size === 2) { span = distance(); train = null; if (map) gazeTarget.copy(gaze); return; } if (finger.size > 2) return; train = { x: e.clientX, y: e.clientY, w: angle, b: gaze.clone(), gone: 0 }; });
-  canvas.addEventListener('pointermove', e => { if (finger.has(e.pointerId)) finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (finger.size === 2) { const n = distance(); zoomTo(span / n); span = n; return; } if (!train) return; const dx = e.clientX - train.x, dy = e.clientY - train.y; train.gone = Math.max(train.gone, Math.abs(dx), map ? Math.abs(dy) : 0); if (map) { const m = 19 * reach / H * Math.max(1, .62 * H / B), g = map.max; gaze.set(THREE.MathUtils.clamp(train.b.x - dx * m, -g, g), THREE.MathUtils.clamp(train.b.y - dy * m * 1.6, -g, g)); return; } angle = train.w + dx / Math.max(420, B * .55); });
+  canvas.addEventListener('wheel', e => { 
+    e.preventDefault(); const f = Math.exp(Math.max(-60, Math.min(60, e.deltaY)) * .003); if (e.timeStamp - lastWheel > 350) { fromEnd = atEnd(); farther = 1; wheelRests = false; } lastWheel = e.timeStamp; if (wheelRests) return;
+    zoomTo(f); farther *= f; if (fromEnd && atEnd() && farther > 1.25) { wheelRests = true; leave(); }
+  }, { passive: false });
+  canvas.addEventListener('pointerdown', e => { finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); canvas.setPointerCapture(e.pointerId); if (finger.size === 2) { span = distance(); fromEnd = atEnd(); farther = 1; train = null; if (map) gazeTarget.copy(gaze); return; } if (finger.size > 2) return; train = { x: e.clientX, y: e.clientY, w: angle, b: gaze.clone(), gone: 0 }; });
+  canvas.addEventListener('pointermove', e => { if (finger.has(e.pointerId)) finger.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (finger.size === 2) { const n = distance(); zoomTo(span / n); farther *= span / n; span = n; return; } if (!train) return; const dx = e.clientX - train.x, dy = e.clientY - train.y; train.gone = Math.max(train.gone, Math.abs(dx), map ? Math.abs(dy) : 0); if (map) { const m = 19 * reach / H * Math.max(1, .62 * H / B), g = map.max; gaze.set(THREE.MathUtils.clamp(train.b.x - dx * m, -g, g), THREE.MathUtils.clamp(train.b.y - dy * m * 1.6, -g, g)); return; } angle = train.w + dx / Math.max(420, B * .55); });
   const end = e => {
-    finger.delete(e.pointerId);
+    const two = finger.size === 2; finger.delete(e.pointerId); if (two && fromEnd && farther > 1.25 && atEnd() && e.type !== 'pointercancel') { fromEnd = false; return leave(); }
     if (!train) return; const z = train; train = null;
     if (e.type === 'pointercancel') return;
     if (z.gone < 8) {
@@ -601,5 +607,5 @@ window.World = (() => {
     targetW = targetW + Math.round((angle - targetW) / TAU) * TAU; open.change?.(i);
   };
   canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end);
-  return { ok: true, surroundings, flyTo, travel: () => !!flight, kind: () => kind, ring: switchToRing, map: switchToMap, state: setState, direction, showAll, avatar: setAvatar, pets: setPets, doDance, zoomTo, character: () => FIG.construct(avatar).colors, build: FIG, petBuild: PET, pause: v => paused = v, open };
+  return { ok: true, surroundings, flyTo, travel: () => !!flight, kind: () => kind, ring: switchToRing, map: switchToMap, state: setState, direction, showAll, avatar: setAvatar, pets: setPets, doDance, zoomTo: zoomStep, character: () => FIG.construct(avatar).colors, build: FIG, petBuild: PET, pause: v => paused = v, open };
 })();

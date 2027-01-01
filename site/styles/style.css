@@ -77,12 +77,12 @@ dialog .thick{margin:24px 0 7px}
 
 select.ok{font:inherit;font-weight:750;color:#fff;border:0;min-height:44px;appearance:none;cursor:pointer;padding-right:38px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 6 5-6z' fill='%23fff'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;background-size:12px}
 select.ok option{background:#fff;color:#10202e}
-@media(max-width:760px){#head{gap:8px;padding-inline:14px}#age{margin:0;padding:0;width:44px;height:44px;justify-content:center;background:color-mix(in srgb,var(--deep) 82%,transparent)}#age span{display:none}#up:not([hidden])+#age{display:none}#brand{margin-right:auto;font-size:18px}#head .ok{font-size:15px;padding-left:13px}#rulesOpen{padding-right:13px}select.ok{padding-right:30px;background-position:right 11px center}}
+@media(max-width:760px){#head{gap:8px;padding-inline:14px}#age{margin:0;padding:0;width:44px;height:44px;justify-content:center;background:color-mix(in srgb,var(--deep) 82%,transparent)}#age span{display:none}#brand{margin-right:auto;font-size:18px}#head .ok{font-size:15px;padding-left:13px}#rulesOpen{padding-right:13px}select.ok{padding-right:30px;background-position:right 11px center}}
 @media(max-width:760px){#rulesOpen{width:44px;padding:0;flex:none}#rulesOpen span{display:none}#rulesOpen::before{content:"?";font:400 20px var(--title)}}
 
 #fade{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .28s}#fade.there{opacity:1}
 @media(min-width:761px){#islands{flex-wrap:wrap;justify-content:center;max-width:1000px}}
-@media(max-width:760px){#up{position:absolute;top:66px;left:14px}#head:has(#up:not([hidden]))~#start #title{padding-top:104px}}
+@media(max-width:760px){#head:has(#up:not([hidden]))~#start #title{padding-top:104px}}
 
 #signs button{position:absolute;left:0;top:0;visibility:hidden;pointer-events:auto;white-space:nowrap;background:color-mix(in srgb,var(--deep) 88%,transparent);font-weight:750;font-size:15px;padding:4px 14px;border-radius:12px}
 #signs button:hover{background:var(--deep)}
@@ -208,3 +208,15 @@ select.ok option{background:#fff;color:#10202e}
 @media(min-width:761px){#wvHead h1{font-size:clamp(26px,2.8vw,38px)}}
 @media(max-height:560px){#islands{flex-wrap:nowrap;justify-content:flex-start}#wvList{grid-template-rows:repeat(4,minmax(100px,1fr))}#wvList b{font-size:30px}}
 #language{flex:none}
+
+/* Way back from a map to the overview: a big picture of the overview that works without reading. Pictures: overview-pictures.js */
+#up{--size:76px;position:absolute;top:66px;left:max(20px,2.5vw);display:grid;justify-items:center;padding:0;background:none;font:750 14px/1.2 var(--text)}
+#up i{display:block;width:var(--size);height:var(--size);overflow:hidden;border:4px solid #fff;border-radius:calc(var(--round)*1.25);background:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--deep) 55%,#fff),0 10px 22px #0004;transition:transform .09s,box-shadow .09s}#up i svg{display:block;width:100%;height:100%}
+#up .return{position:absolute;left:-6px;top:calc(var(--size)*.58);width:calc(var(--size)*.5);height:calc(var(--size)*.5);padding:calc(var(--size)*.09);border:3px solid #fff;border-radius:50%;background:var(--button);fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+#up span{margin-top:13px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--deep) 84%,transparent)}
+#up:hover i{filter:brightness(1.07)}#up:active i{transform:translateY(5px);box-shadow:0 1px 0 color-mix(in srgb,var(--deep) 55%,#fff)}
+[data-age="4-6"] #up{--size:100px}[data-age="7-9"] #up{--size:88px}[data-age="4-6"] #up i{border-radius:50%}
+/* For the youngest it waves now and then */
+[data-age="4-6"] #up .return{animation:wave 9s 2s infinite}@keyframes wave{0%,8%,100%{transform:none}2%,6%{transform:translateX(-7px) scale(1.14)}4%{transform:translateX(3px)}}
+@media(max-width:760px){#up{left:14px}#up:not([hidden])+#age{display:none}body:not([data-age="4-6"]) #up{--size:70px}[data-age="4-6"] #up{--size:88px}}
+@media(max-height:560px){#up{top:60px;--size:64px!important}#up span{display:none}}
